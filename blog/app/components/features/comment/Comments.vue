@@ -29,9 +29,6 @@ const initEmojiMap = async () => {
 
 onMounted(initEmojiMap);
 
-// 全局登录弹窗
-const { open: openLogin } = useLoginModal();
-
 // 回复状态管理
 const replyingToId = ref<number | null>(null);
 const replyingToNickname = ref<string>('');
@@ -156,7 +153,8 @@ provideCommentContext({
   addComment: handleAddComment,
   addReply: handleAddReply,
   deleteComment: removeComment,
-  showLogin: openLogin,
+  // 博客前台支持游客评论，不再弹出登录窗口。
+  showLogin: () => undefined,
   replyState: {
     replyingToId,
     replyingToNickname,

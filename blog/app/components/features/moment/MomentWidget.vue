@@ -59,7 +59,9 @@ const stopAutoPlay = () => {
 
 // 初始化
 onMounted(() => {
-  if (moments.value && moments.value.length > 1) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  if (moments.value && moments.value.length > 1 && !reducedMotion && !isTouchDevice) {
     startAutoPlay();
   }
 });
@@ -128,7 +130,7 @@ const onMouseLeave = () => {
   .moment-container {
     @extend .cardHover;
     width: 100%;
-    height: 45px;
+    min-height: 52px;
     display: flex;
     align-items: center;
   }
@@ -202,7 +204,7 @@ const onMouseLeave = () => {
     padding: 0 12px;
 
     .moment-container {
-      height: 40px;
+      min-height: 48px;
     }
 
     .widget-icon {
@@ -217,7 +219,7 @@ const onMouseLeave = () => {
       padding: 0 8px;
 
       .moment-content {
-        font-size: 0.85rem;
+        font-size: 0.95rem;
       }
 
       .content-icons {

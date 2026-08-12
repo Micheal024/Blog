@@ -11,6 +11,3 @@ window.__APP_CONFIG__ = {
 EOF
 
 echo "API URL configured: ${API_URL:-$DEFAULT_API_URL}"
-
-# 启动 nginx
-exec nginx -g 'daemon off;'

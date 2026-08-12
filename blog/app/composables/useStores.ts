@@ -362,8 +362,8 @@ export function useSysConfig() {
   }));
 
   const blogConfig = useState<Record<string, string>>('sysconfig-blog', () => ({
-    title: 'FlecBLOG',
-    subtitle: 'FlecBLOG',
+    title: 'Micheal024',
+    subtitle: 'Micheal024',
     slogan: '',
     description: '',
     keywords: '',

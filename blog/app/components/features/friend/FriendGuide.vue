@@ -5,8 +5,6 @@ const activeTab = ref<'yaml' | 'json' | 'html' | 'table'>('yaml');
 const activeApplyTab = ref<'form' | 'format1' | 'format2'>('format1');
 const { success } = useToast();
 const { blogConfig, basicConfig } = useSysConfig();
-const isLoggedIn = useAuth();
-const { open: openLogin } = useLoginModal();
 
 const contactEmail = computed(() => basicConfig.value.author_email || '');
 
@@ -277,10 +275,9 @@ watch(showForm, newValue => {
             <p>
               使用表单申请更加便捷！只需填写您网站的基本信息，系统会收到您的申请并通知管理员，减少信息填写错误，管理员会尽快处理您的申请。
             </p>
-            <p>友链申请需要<b>登录后</b>才能提交，确保申请的真实性和可追踪性。</p>
+            <p>推荐使用下方格式提交申请，管理员审核后会联系你。</p>
           </div>
-          <button v-if="isLoggedIn" class="submit-btn" @click="showApplyForm">表单提交</button>
-          <button v-else class="submit-btn" @click="openLogin">注册登录</button>
+          <button class="submit-btn" @click="showApplyForm">表单提交</button>
         </div>
       </div>
     </div>

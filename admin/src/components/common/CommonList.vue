@@ -1,6 +1,6 @@
 <template>
   <div class="common-list">
-    <el-card>
+    <el-card class="common-list-card" shadow="never">
       <!-- 工具栏 -->
       <div class="toolbar">
         <h2>{{ title }}</h2>
@@ -104,7 +104,7 @@ defineEmits<{
   }
 
   .toolbar {
-    margin-bottom: 12px;
+    margin-bottom: 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -112,12 +112,16 @@ defineEmits<{
     h2 {
       margin: 0;
       font-size: 20px;
-      font-weight: 500;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--admin-ink);
+      font-family: var(--admin-display);
     }
 
     .actions {
       display: flex;
       gap: 12px;
+      align-items: center;
 
       :deep(.el-button + .el-button) {
         margin-left: 0;
@@ -147,16 +151,23 @@ defineEmits<{
   .table-wrapper {
     flex: 1;
     overflow: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
 
     :deep(.el-table__header th .cell) {
       text-align: center;
+    }
+
+    :deep(.el-table) {
+      border: 0;
     }
   }
 
   .pagination {
     display: flex;
     justify-content: flex-end;
-    padding-top: 12px;
+    align-items: center;
+    padding-top: 18px;
 
     @media (max-width: 767px) {
       justify-content: center;

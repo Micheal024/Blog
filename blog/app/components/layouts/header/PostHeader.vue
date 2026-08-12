@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 import { getArticleBySlug } from '@/composables/api/article';
-
-const router = useRouter();
 const route = useRoute();
 
 // 使用 useAsyncData 确保服务端渲染时数据已加载
@@ -27,12 +25,6 @@ const commentCount = computed(() => {
   return article.value?.comment_count || 0;
 });
 
-// 跳转到分类详情页
-const goToCategory = () => {
-  if (article.value?.category?.url) {
-    router.push(article.value.category.url);
-  }
-};
 </script>
 
 <template>
@@ -57,10 +49,10 @@ const goToCategory = () => {
           <i class="ri-map-pin-line"></i>
           <span>{{ article.location }}</span>
         </span>
-        <span v-if="article.category" class="post-meta-item clickable" @click="goToCategory">
+        <NuxtLink v-if="article.category" :to="article.category.url" class="post-meta-item clickable">
           <i class="ri-folder-line"></i>
           <span>{{ article.category.name }}</span>
-        </span>
+        </NuxtLink>
         <span class="post-meta-item">
           <i class="ri-file-word-line"></i>
           <span>总字数: {{ wordCount }}</span>
@@ -73,10 +65,10 @@ const goToCategory = () => {
           <i class="ri-eye-line"></i>
           <span>浏览量: {{ article.view_count }}</span>
         </span>
-        <span class="post-meta-item clickable" @click="scrollToElement('.comment-input')">
+        <button class="post-meta-item clickable" type="button" @click="scrollToElement('.comment-input')">
           <i class="ri-message-3-line"></i>
           <span>评论数: {{ commentCount }}</span>
-        </span>
+        </button>
       </div>
 
       <!-- 桌面端：分两行显示 -->
@@ -94,10 +86,10 @@ const goToCategory = () => {
             <i class="ri-map-pin-line"></i>
             <span>{{ article.location }}</span>
           </span>
-          <span v-if="article.category" class="post-meta-item clickable" @click="goToCategory">
+          <NuxtLink v-if="article.category" :to="article.category.url" class="post-meta-item clickable">
             <i class="ri-folder-line"></i>
             <span>{{ article.category.name }}</span>
-          </span>
+          </NuxtLink>
         </div>
         <div class="post-meta">
           <span class="post-meta-item">
@@ -112,10 +104,10 @@ const goToCategory = () => {
             <i class="ri-eye-line"></i>
             <span>浏览量: {{ article.view_count }}</span>
           </span>
-          <span class="post-meta-item clickable" @click="scrollToElement('.comment-input')">
+          <button class="post-meta-item clickable" type="button" @click="scrollToElement('.comment-input')">
             <i class="ri-message-3-line"></i>
             <span>评论数: {{ commentCount }}</span>
-          </span>
+          </button>
         </div>
       </div>
     </div>
@@ -125,10 +117,11 @@ const goToCategory = () => {
 <style lang="scss" scoped>
 .post-header {
   position: relative;
-  height: 400px;
+  min-height: 340px;
+  height: min(52svh, 420px);
   width: 100%;
-  margin-top: -4rem; // 向上延伸 4rem（NavBar 的高度）
-  padding-top: 4rem; // 补偿内容位置
+  margin-top: calc(-1 * var(--flec-navbar-height)); // 向上延伸至导航栏底部
+  padding-top: var(--flec-navbar-height); // 补偿内容位置
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -159,9 +152,11 @@ const goToCategory = () => {
     z-index: 2;
 
     .post-title {
-      font-size: 2.2rem;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
       color: #fff;
       text-align: center;
+      text-wrap: balance;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
     }
 
     // 默认显示桌面端，隐藏移动端
@@ -183,6 +178,7 @@ const goToCategory = () => {
       .post-meta-item {
         display: flex;
         align-items: center;
+        min-height: 36px;
 
         &:not(:last-child)::after {
           content: '|';
@@ -196,11 +192,19 @@ const goToCategory = () => {
         }
 
         &.clickable {
+          padding: 0 4px;
+          border-radius: 8px;
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
 
-          &:hover {
+          &:hover,
+          &:focus-visible {
             color: rgba(255, 255, 255, 1);
+            background: rgba(255, 255, 255, 0.16);
+          }
+
+          &:active {
+            transform: scale(0.98);
           }
         }
       }
@@ -211,13 +215,14 @@ const goToCategory = () => {
 // 响应式设计
 @media screen and (max-width: 768px) {
   .post-header {
-    height: 350px;
+    min-height: min(58svh, 350px);
+    height: min(58svh, 350px);
 
     .post-info {
       padding: 0 1.25rem;
 
       .post-meta {
-        font-size: 0.8rem;
+        font-size: 0.88rem;
         line-height: 1.6;
       }
     }

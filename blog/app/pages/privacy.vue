@@ -39,15 +39,9 @@ const contactEmail = computed(() => basicConfig.value.author_email || '');
 
       <h2>1.2 用户主动提供的信息</h2>
 
-      <p><strong>注册账号时：</strong></p>
-      <ul>
-        <li>用户名、邮箱地址、密码（加密存储）</li>
-      </ul>
-
       <p><strong>发表评论时：</strong></p>
       <ul>
         <li>游客评论：昵称、邮箱、个人网站（可选）</li>
-        <li>用户评论：使用账号关联的信息</li>
         <li>评论内容、IP 地址</li>
       </ul>
 
@@ -60,15 +54,15 @@ const contactEmail = computed(() => basicConfig.value.author_email || '');
         <li>监控网站性能，提升用户体验</li>
         <li>识别异常访问，防范安全威胁</li>
         <li>提供评论功能，发送回复通知</li>
-        <li>管理用户账号，提供个性化服务</li>
+        <li>展示评论并发送必要的回复通知</li>
       </ul>
 
       <h1>三、信息的存储</h1>
 
-      <p><strong>服务器存储：</strong>用户账号信息、评论内容、访问日志等存储在服务器数据库中。</p>
+      <p><strong>服务器存储：</strong>评论内容、游客信息和访问日志等存储在服务器数据库中。</p>
 
       <p>
-        <strong>本地存储：</strong>主题偏好、登录令牌等保存在你的浏览器中，详见
+        <strong>本地存储：</strong>主题偏好、游客评论草稿等保存在你的浏览器中，详见
         <router-link to="/cookies">Cookie 与本地存储</router-link>。
       </p>
 

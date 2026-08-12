@@ -27,7 +27,8 @@ import (
 	"gorm.io/gorm"
 )
 
-const githubLatestReleaseAPI = "https://api.github.com/repos/talen8/FlecBlog/releases/latest"
+// 版本检测地址由后续部署方自行接入；默认不依赖上游项目的发布页。
+const githubLatestReleaseAPI = ""
 
 // AppVersion 由构建参数注入，默认 dev
 var AppVersion = "dev"
@@ -156,6 +157,11 @@ func (s *SystemService) GetSystemStatus(_ context.Context) (*feishupkg.SystemSta
 
 // CheckForUpdates 检查是否有新版本
 func (s *SystemService) CheckForUpdates() error {
+	if strings.TrimSpace(githubLatestReleaseAPI) == "" {
+		s.setVersionStatus(VersionStatus{})
+		return nil
+	}
+
 	manifest, err := s.fetchManifest(context.Background())
 	if err != nil {
 		s.setVersionStatus(VersionStatus{LastCheckError: err.Error()})

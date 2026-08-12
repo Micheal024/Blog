@@ -82,6 +82,36 @@ func (s *FeedbackService) List(ctx context.Context, req *dto.FeedbackQueryReques
 	return result, total, nil
 }
 
+// TodaySummary provides an on-page, read-only operational answer for the
+// management assistant rather than requiring a navigation to the feedback list.
+func (s *FeedbackService) TodaySummary(ctx context.Context) (*dto.FeedbackDailySummaryResponse, error) {
+	now := time.Now()
+	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	end := start.AddDate(0, 0, 1)
+	total, pending, resolved, closed, err := s.repo.CountByFeedbackTime(ctx, start, end)
+	if err != nil {
+		return nil, err
+	}
+	feedbacks, err := s.repo.ListByFeedbackTime(ctx, start, end, 4)
+	if err != nil {
+		return nil, err
+	}
+
+	summary := &dto.FeedbackDailySummaryResponse{
+		Date:     start.Format("2006-01-02"),
+		Total:    int(total),
+		Pending:  int(pending),
+		Resolved: int(resolved),
+		Closed:   int(closed),
+		Items:    make([]dto.FeedbackResponse, 0, len(feedbacks)),
+	}
+	for i := range feedbacks {
+		feedback := &feedbacks[i]
+		summary.Items = append(summary.Items, *s.toDTO(feedback))
+	}
+	return summary, nil
+}
+
 // Get 获取反馈详情
 func (s *FeedbackService) Get(ctx context.Context, id uint) (*dto.FeedbackResponse, error) {
 	feedback, err := s.repo.Get(ctx, id)

@@ -81,6 +81,8 @@ func getHTTPStatus(code int) int {
 	switch code {
 	case 0:
 		return http.StatusOK // 200
+	case 403:
+		return http.StatusForbidden // 403
 	case 10001: // InvalidParams
 		return http.StatusBadRequest // 400
 	case 10003: // Unauthorized

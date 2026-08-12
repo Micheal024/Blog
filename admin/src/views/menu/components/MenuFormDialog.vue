@@ -124,11 +124,13 @@ interface Props {
   editMenu?: MenuTreeNode | null;
   parentMenu?: MenuTreeNode | null;
   currentType?: string;
+  initialMenu?: { title?: string; url?: string; sort?: string; menu_type?: string } | null;
 }
 const props = withDefaults(defineProps<Props>(), {
   editMenu: null,
   parentMenu: null,
   currentType: 'navigation',
+  initialMenu: null,
 });
 
 const emit = defineEmits<{
@@ -294,15 +296,17 @@ const initFormData = () => {
       };
     }
   } else {
+    const requestedType = props.initialMenu?.menu_type as MenuType | undefined;
+    const initialSort = Number(props.initialMenu?.sort);
     // 新增菜单时，重置为默认值
     formData.value = {
-      title: '',
+      title: props.initialMenu?.title || '',
       type: props.parentMenu
         ? props.parentMenu.type
-        : (props.currentType as MenuType) || 'navigation',
-      url: '',
+        : requestedType || (props.currentType as MenuType) || 'navigation',
+      url: props.initialMenu?.url || '',
       icon: '',
-      sort: 5,
+      sort: Number.isFinite(initialSort) && initialSort > 0 ? initialSort : 5,
       is_enabled: true,
       parent_id: props.parentMenu?.id || null,
     };

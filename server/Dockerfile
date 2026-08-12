@@ -34,6 +34,9 @@ RUN mkdir -p /app/data/uploads /app/data/logs && \
 
 EXPOSE 8080
 
-# 启动脚本：以 root 确保目录存在并设置权限，然后降权运行应用
-ENTRYPOINT ["sh", "-c", "mkdir -p /app/data/uploads /app/data/logs && chown -R appuser:appuser /app/data && ls -la /app/data && exec su-exec appuser \"$@\"", "--"]
+# 启动时确保宿主机挂载的数据目录可写，再以非 root 用户运行应用。
+ENTRYPOINT ["sh", "-c", "mkdir -p /app/data/uploads /app/data/logs && chown -R appuser:appuser /app/data && exec su-exec appuser \"$@\"", "--"]
 CMD ["./flec_blog"]
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

@@ -22,17 +22,21 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# 复制构建产物和必要文件
-COPY --from=builder /app/.output /app/.output
-COPY --from=builder /app/package*.json ./
+# Nuxt 的生产运行时已包含在 .output 中，无需复制构建阶段的依赖清单。
+COPY --from=builder --chown=node:node /app/.output /app/.output
 
 # 设置环境变量
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=3000
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=3000
 
 # 暴露端口
 EXPOSE 3000
 
+USER node
+
 # 启动应用
 CMD ["node", ".output/server/index.mjs"]
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1

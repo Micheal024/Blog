@@ -113,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import CommonList from '@/components/common/CommonList.vue';
 import MomentFormDialog from './components/MomentFormDialog.vue';
@@ -212,7 +212,19 @@ const handleDelete = async (id: number) => {
   }
 };
 
-onMounted(fetchMoments);
+const handleAgentRefresh = (event: Event) => {
+  const route = (event as CustomEvent<{ route?: string }>).detail?.route;
+  if (route === '/moments') fetchMoments();
+};
+
+onMounted(() => {
+  fetchMoments();
+  window.addEventListener('flec-admin-agent:refresh', handleAgentRefresh);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('flec-admin-agent:refresh', handleAgentRefresh);
+});
 </script>
 
 <style scoped lang="scss">

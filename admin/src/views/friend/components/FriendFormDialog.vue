@@ -146,6 +146,7 @@ import ImageUploader from '@/components/common/ImageUploader.vue';
 const props = defineProps<{
   modelValue: boolean;
   editFriend?: Friend | null;
+  initialFriend?: Partial<Friend> | null;
 }>();
 
 const emit = defineEmits(['update:modelValue', 'success']);
@@ -291,6 +292,23 @@ watch(
     } else {
       resetFormData();
     }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.initialFriend,
+  friend => {
+    if (!friend || props.editFriend) return;
+    formData.value = {
+      ...formData.value,
+      name: friend.name || '',
+      url: friend.url || '',
+      description: friend.description || '',
+      avatar: friend.avatar || '',
+      type_id: friend.type_id ?? null,
+    };
+    setTimeout(() => formRef.value?.clearValidate(), 0);
   },
   { immediate: true }
 );

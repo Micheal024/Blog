@@ -224,33 +224,34 @@
       </template>
       <div class="quick-access-content">
         <div class="quick-links">
-          <div class="link-item" @click="openLink('https://github.com/talen8')">
-            <span class="link-text">GitHub</span>
+          <button class="link-item" type="button" @click="openLink('/')">
+            <span class="link-text">管理首页</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             class="link-item"
-            @click="openLink('https://ccnlf8xcz6k3.feishu.cn/wiki/space/7618178485001046989')"
+            @click="openLink('/settings')"
           >
-            <span class="link-text">文档</span>
+            <span class="link-text">系统设置</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
-          </div>
-          <div class="link-item" @click="openLink('https://qm.qq.com/q/YDynuTZq4o')">
-            <span class="link-text">社群</span>
+          </button>
+          <button class="link-item" type="button" @click="openLink('/articles')">
+            <span class="link-text">文章管理</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
-          </div>
-          <div class="link-item" @click="openLink('https://blog.talen.top')">
-            <span class="link-text">博客</span>
+          </button>
+          <button class="link-item" type="button" @click="openLink('/moments')">
+            <span class="link-text">动态管理</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
-          </div>
+          </button>
         </div>
         <div class="quick-illustration">
           <img src="@/assets/img/dashboard.png" alt="dashboard" />
@@ -295,6 +296,7 @@ import { getUserInfo } from '@/utils/auth';
 const DEFAULT_AVATAR = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 const nickName = computed(() => getUserInfo()?.nickname || 'Admin');
 const userAvatar = computed(() => getUserInfo()?.avatar || DEFAULT_AVATAR);
+const DEFAULT_HITOKOTO = '愿你今天也有新的收获。';
 const hitokoto = ref('加载中...');
 
 const dashboardData = ref<DashboardStats>({
@@ -331,15 +333,15 @@ let tagCloud: echarts.ECharts | null = null;
 let calendarChart: echarts.ECharts | null = null;
 
 const CHART_COLORS = [
-  '#5470c6',
-  '#91cc75',
-  '#fac858',
-  '#ee6666',
-  '#73c0de',
-  '#3ba272',
-  '#fc8452',
-  '#9a60b4',
-  '#ea7ccc',
+  '#b65a3a',
+  '#6f8c86',
+  '#c28a45',
+  '#a54c3b',
+  '#7896a0',
+  '#6f7f62',
+  '#c17856',
+  '#8b6f86',
+  '#b47d9a',
 ];
 
 // 生成可选年份列表（从2024年到当前年份）
@@ -387,15 +389,20 @@ const openLink = (url: string) => {
   window.open(url, '_blank');
 };
 
-// 获取随机一言
+// 获取随机一言；外部服务不可用时使用本地文案，避免把 404 HTML 显示到页面。
 const fetchHitokoto = async () => {
   try {
-    const response = await fetch('https://api.pearktrue.cn/api/hitokoto/');
-    const text = await response.text();
-    hitokoto.value = text || '获取一言失败';
+    const response = await fetch('https://v1.hitokoto.cn/?encode=text', {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error(`hitokoto request failed: ${response.status}`);
+
+    const text = (await response.text()).trim();
+    if (!text || text.startsWith('<')) throw new Error('invalid hitokoto response');
+    hitokoto.value = text;
   } catch (error) {
-    console.error('获取一言失败:', error);
-    hitokoto.value = '获取一言失败';
+    console.warn('获取一言失败，使用本地文案:', error);
+    hitokoto.value = DEFAULT_HITOKOTO;
   }
 };
 
@@ -511,7 +518,7 @@ const renderTrendChart = () => {
         yAxisIndex: 0,
         data: pvData,
         itemStyle: {
-          color: '#7c7cff',
+          color: CHART_COLORS[0],
         },
         lineStyle: {
           width: 2,
@@ -525,7 +532,7 @@ const renderTrendChart = () => {
         yAxisIndex: 1,
         data: uvData,
         itemStyle: {
-          color: '#409eff',
+          color: CHART_COLORS[1],
         },
         lineStyle: {
           width: 2,
@@ -576,7 +583,7 @@ const renderPieChart = () => {
         avoidLabelOverlap: false,
         itemStyle: {
           borderRadius: 10,
-          borderColor: '#fff',
+          borderColor: '#fffdf8',
           borderWidth: 2,
         },
         label: {
@@ -746,9 +753,13 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .dashboard {
+  max-width: 1600px;
+  margin: 0 auto;
+
   // 顶部区域
   .top-card {
     margin-bottom: 20px;
+    background: linear-gradient(135deg, var(--admin-surface) 0%, #f8f1e9 100%);
 
     :deep(.el-card__body) {
       padding: 24px;
@@ -776,13 +787,14 @@ onUnmounted(() => {
           .greeting {
             font-size: 18px;
             font-weight: 600;
-            color: #303133;
+            color: var(--admin-ink);
             margin: 0 0 8px 0;
+            font-family: var(--admin-display);
           }
 
           .weather-info {
             font-size: 14px;
-            color: #909399;
+            color: var(--admin-muted);
             margin: 0;
           }
         }
@@ -799,21 +811,21 @@ onUnmounted(() => {
 
           .stat-label {
             font-size: 14px;
-            color: #909399;
+            color: var(--admin-muted);
             margin-bottom: 8px;
           }
 
           .stat-value {
             font-size: 28px;
             font-weight: bold;
-            color: #303133;
+            color: var(--admin-ink);
           }
         }
 
         .stat-divider {
           width: 1px;
           height: 40px;
-          background-color: #e4e7ed;
+          background-color: var(--admin-border);
         }
       }
     }
@@ -827,6 +839,7 @@ onUnmounted(() => {
 
     .overview-card {
       transition: all 0.3s;
+      min-height: 112px;
 
       :deep(.el-card__body) {
         padding: 16px;
@@ -847,23 +860,23 @@ onUnmounted(() => {
           flex-shrink: 0;
 
           &.icon-purple {
-            background-color: #f0f0ff;
-            color: #7c7cff;
+            background-color: #f4e8e2;
+            color: #a45136;
           }
 
           &.icon-blue {
-            background-color: #e8f4ff;
-            color: #409eff;
+            background-color: #e8eeef;
+            color: #466b75;
           }
 
           &.icon-green {
-            background-color: #e8f8f0;
-            color: #67c23a;
+            background-color: #e6eee7;
+            color: #56725b;
           }
 
           &.icon-orange {
-            background-color: #fff3e0;
-            color: #e6a23c;
+            background-color: #f4ead9;
+            color: #956f32;
           }
         }
       }
@@ -874,14 +887,14 @@ onUnmounted(() => {
 
         .card-title {
           font-size: 13px;
-          color: #909399;
+          color: var(--admin-muted);
           margin-bottom: 4px;
         }
 
         .card-value {
           font-size: 24px;
           font-weight: bold;
-          color: #303133;
+          color: var(--admin-ink);
           line-height: 1.2;
           margin-bottom: 4px;
         }
@@ -892,8 +905,8 @@ onUnmounted(() => {
           justify-content: space-between;
           font-size: 12px;
 
-          .today-value {
-            color: #909399;
+            .today-value {
+              color: var(--admin-muted);
           }
 
           .growth-rate {
@@ -903,15 +916,15 @@ onUnmounted(() => {
             font-weight: 600;
 
             &.positive {
-              color: #67c23a;
+              color: #4c7a59;
             }
 
             &.negative {
-              color: #f56c6c;
+              color: #a54c3b;
             }
 
             &.neutral {
-              color: #909399;
+              color: #79736b;
             }
 
             .el-icon {
@@ -936,6 +949,8 @@ onUnmounted(() => {
       align-items: center;
       font-weight: 600;
       font-size: 15px;
+      font-family: var(--admin-display);
+      color: var(--admin-ink);
     }
 
     .chart-container {
@@ -967,6 +982,7 @@ onUnmounted(() => {
     .quick-access-header {
       font-weight: 600;
       font-size: 15px;
+      font-family: var(--admin-display);
     }
 
     .quick-access-content {
@@ -984,23 +1000,33 @@ onUnmounted(() => {
         max-width: 500px;
 
         .link-item {
+          width: 100%;
           padding: 16px 20px;
-          background: #f5f7fa;
-          border-radius: 8px;
+          background: #fbf7f0;
+          border: 1px solid #e7dfd5;
+          border-radius: 10px;
           display: flex;
           justify-content: space-between;
           align-items: center;
           cursor: pointer;
+          font: inherit;
+          text-align: left;
           transition: background 0.2s;
 
+          &:focus-visible {
+            outline: 2px solid var(--admin-primary);
+            outline-offset: 2px;
+          }
+
           &:hover {
-            background: #e8ecf1;
+            background: var(--admin-primary-soft);
+            border-color: #e4ad9b;
           }
 
           .link-text {
             font-size: 15px;
             font-weight: 500;
-            color: #303133;
+            color: var(--admin-ink);
           }
 
           .link-icon {

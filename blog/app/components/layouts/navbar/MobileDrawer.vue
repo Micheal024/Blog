@@ -16,6 +16,7 @@ const { total: tagCount } = useTags();
 const expandedMenus = ref<Set<number>>(new Set());
 const currentSlide = ref(0);
 const slideWrapper = ref<HTMLElement>();
+const drawerElement = ref<HTMLElement>();
 
 const topAggregateMenus = computed(() =>
   aggregateMenus.value.filter((menu: { parent_id: any }) => !menu.parent_id)
@@ -28,6 +29,12 @@ const isIconUrl = (icon: string) => {
 };
 
 const close = () => emit('update:modelValue', false);
+
+const closeOnEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && props.modelValue) {
+    close();
+  }
+};
 
 const toggleSubmenu = (menuId: number) => {
   if (expandedMenus.value.has(menuId)) {
@@ -56,15 +63,34 @@ watch(
   () => props.modelValue,
   isOpen => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (isOpen) {
+      nextTick(() => drawerElement.value?.focus());
+    }
   }
 );
+
+onMounted(() => window.addEventListener('keydown', closeOnEscape));
+onUnmounted(() => {
+  document.body.style.overflow = '';
+  window.removeEventListener('keydown', closeOnEscape);
+});
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="drawer">
-      <div v-if="modelValue" class="drawer-overlay" @click="close">
-        <div class="drawer-container" @click.stop>
+      <div v-if="modelValue" class="drawer-overlay" @click.self="close">
+        <aside
+          ref="drawerElement"
+          class="drawer-container"
+          role="dialog"
+          aria-modal="true"
+          aria-label="站点导航"
+          tabindex="-1"
+        >
+          <button class="drawer-close" type="button" aria-label="关闭菜单" @click="close">
+            <i class="ri-close-line"></i>
+          </button>
           <!-- 头像 -->
           <div class="avatar-img">
             <NuxtImg :src="avatarUrl" alt="avatar" loading="lazy" />
@@ -98,14 +124,19 @@ watch(
                 <div class="menus-wrapper">
                   <template v-for="menu in navigationMenus" :key="menu.id">
                     <template v-if="menu.children?.length">
-                      <div class="nav-item parent-item" @click="toggleSubmenu(menu.id)">
+                      <button
+                        class="nav-item parent-item"
+                        type="button"
+                        :aria-expanded="expandedMenus.has(menu.id)"
+                        @click="toggleSubmenu(menu.id)"
+                      >
                         <i v-if="menu.icon && !isIconUrl(menu.icon)" :class="menu.icon"></i>
                         <span>{{ menu.title }}</span>
                         <i
                           class="ri-arrow-right-s-line"
                           :class="{ rotate: expandedMenus.has(menu.id) }"
                         ></i>
-                      </div>
+                      </button>
                       <Transition name="submenu">
                         <div v-show="expandedMenus.has(menu.id)" class="submenu">
                           <a
@@ -159,20 +190,26 @@ watch(
 
               <!-- 滑动指示器 -->
               <div class="slide-indicator">
-                <div
+                <button
                   class="indicator-dot"
+                  type="button"
+                  :aria-label="`切换到第 ${currentSlide === 0 ? 2 : 1} 组菜单`"
+                  :aria-pressed="currentSlide === 0"
                   :class="{ active: currentSlide === 0 }"
                   @click="switchSlide(0)"
-                ></div>
-                <div
+                ></button>
+                <button
                   class="indicator-dot"
+                  type="button"
+                  :aria-label="`切换到第 ${currentSlide === 1 ? 1 : 2} 组菜单`"
+                  :aria-pressed="currentSlide === 1"
                   :class="{ active: currentSlide === 1 }"
                   @click="switchSlide(1)"
-                ></div>
+                ></button>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </Transition>
   </Teleport>
@@ -202,9 +239,28 @@ watch(
   overflow-y: auto;
   transition: transform 0.3s ease-in;
 
+  .drawer-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    display: inline-flex;
+    width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: var(--font-color);
+    font-size: 1.35rem;
+    touch-action: manipulation;
+
+    &:active {
+      transform: scale(0.94);
+    }
+  }
+
   .avatar-img {
     width: 110px;
-    margin: 20px auto;
+    margin: 28px auto 20px;
     text-align: center;
 
     img {
@@ -267,16 +323,31 @@ watch(
         gap: 8px;
 
         .indicator-dot {
-          width: 8px;
-          height: 8px;
+          width: 36px;
+          min-height: 36px;
           border-radius: 50%;
-          background: var(--font-color);
-          opacity: 0.3;
-          transition: opacity 0.3s;
+          background: transparent;
           cursor: pointer;
+          position: relative;
+
+          &::after {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--font-color);
+            content: '';
+            opacity: 0.3;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+          }
 
           &.active {
-            opacity: 1;
+            &::after {
+              opacity: 1;
+              transform: scale(1.25);
+            }
           }
         }
       }
@@ -292,6 +363,8 @@ watch(
     .nav-item {
       display: flex;
       align-items: center;
+      width: 100%;
+      min-height: 44px;
       padding: 0 12px;
       margin: 2px 0;
       color: var(--font-color);
@@ -316,6 +389,8 @@ watch(
       }
 
       &.parent-item {
+        text-align: left;
+
         i:last-child {
           margin-left: auto;
           margin-right: 0;

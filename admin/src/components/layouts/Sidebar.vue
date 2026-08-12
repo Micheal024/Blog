@@ -1,14 +1,14 @@
 <template>
   <div class="sidebar" :class="{ 'is-collapse': isCollapse }">
     <div class="logo">
-      <span v-show="!isCollapse">Flec 管理系统</span>
+      <span v-show="!isCollapse">博客管理系统</span>
     </div>
     <el-menu
       :default-active="route.path"
       :collapse="isCollapse"
-      background-color="#304156"
-      text-color="#bfcbd9"
-      active-text-color="#409eff"
+      background-color="transparent"
+      text-color="#c8c0b6"
+      active-text-color="#ffffff"
       router
       @select="handleMenuSelect"
     >
@@ -109,19 +109,24 @@ const handleMenuSelect = () => {
 <style scoped lang="scss">
 .sidebar {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 
   .logo {
-    height: 60px;
-    padding: 10px 0;
-    margin-bottom: 10px;
+    height: 68px;
+    padding: 12px 18px;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-bottom: 1px solid rgb(255 255 255 / 12%);
 
     span {
       color: #fff;
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
     }
   }
 
@@ -136,14 +141,82 @@ const handleMenuSelect = () => {
   }
 
   :deep(.el-menu) {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-color: rgb(255 255 255 / 34%) transparent;
+    scrollbar-width: thin;
     border-right: none;
+    background: transparent;
+    padding: 8px 10px;
+
+    &::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    &::-webkit-scrollbar-track {
+      margin: 8px 0;
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      min-height: 42px;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 28%);
+      background-clip: padding-box;
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+      background-color: rgb(255 255 255 / 46%);
+    }
 
     .el-menu-item,
     .el-sub-menu__title {
-      font-size: 16px;
+      position: relative;
+      height: 46px;
+      margin: 3px 0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 180ms ease, color 180ms ease;
 
       i {
+        width: 22px;
         margin-right: 10px;
+        color: var(--admin-sidebar-muted);
+        transition: color 180ms ease;
+      }
+
+      &:hover {
+        background: rgb(255 255 255 / 8%);
+        color: #fff;
+      }
+
+      &.is-active {
+        background: linear-gradient(90deg, rgb(182 90 58 / 96%), rgb(157 70 45 / 90%));
+        color: #fff;
+        box-shadow: 0 6px 14px rgb(182 90 58 / 24%);
+
+        i { color: #fff; }
+      }
+    }
+
+    .el-sub-menu__title {
+      color: var(--admin-sidebar-muted);
+    }
+
+    .el-menu {
+      background: rgb(0 0 0 / 10%);
+      border-radius: 8px;
+      padding: 4px;
+
+      .el-menu-item {
+        height: 42px;
+        margin: 2px 0;
+        padding-left: 34px !important;
       }
     }
   }

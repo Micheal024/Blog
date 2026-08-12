@@ -10,8 +10,8 @@ const docTemplate = `{
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
         "contact": {
-            "name": "M.Talen",
-            "email": "talen2004@163.com"
+            "name": "Micheal024",
+            "email": "admin@example.com"
         },
         "license": {
             "name": "MIT",

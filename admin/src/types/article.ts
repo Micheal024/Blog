@@ -39,6 +39,8 @@ export interface CreateArticleRequest {
   is_top?: boolean;
   is_essence?: boolean;
   is_outdated?: boolean; // 是否过时
+  is_publish?: boolean;
+  publish_time?: string;
 }
 
 // 更新文章请求

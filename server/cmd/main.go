@@ -21,8 +21,8 @@ import (
 // @version         v1
 // @description     一个基于 Go 语言的现代化博客后端服务
 
-// @contact.name   M.Talen
-// @contact.email  talen2004@163.com
+// @contact.name   Micheal024
+// @contact.email  admin@example.com
 
 // @license.name  MIT
 // @license.url   https://opensource.org/licenses/MIT
@@ -71,7 +71,7 @@ func main() {
 	r := router.InitRouter(db, cfg)
 
 	// 启动服务器
-	addr := fmt.Sprintf("0.0.0.0:%d", cfg.Server.Port)
+	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	logger.Info("Server is running at http://localhost:%d", cfg.Server.Port)
 	if err := r.Run(addr); err != nil {
 		log.Fatalf("Failed to start server: %v", err)

@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue';
+import { computed, nextTick, ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getSettingGroup, updateSettingGroup } from '@/api/sysconfig';
@@ -663,6 +663,17 @@ watch(
     if (typeof tab === 'string' && validTabs.has(tab as SettingGroupType | 'import-export')) {
       activeTab.value = tab;
     }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => route.query.focus,
+  async focus => {
+    if (focus !== 'feishu') return;
+    activeTab.value = 'notification';
+    await nextTick();
+    document.getElementById('feishu-notification')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
   { immediate: true }
 );

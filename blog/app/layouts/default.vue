@@ -4,19 +4,17 @@ import Header from '@/components/layouts/header/index.vue';
 import Sidebar from '@/components/layouts/sidebar/index.vue';
 import Footer from '@/components/layouts/footer/index.vue';
 import FloatButton from '@/components/ui/FloatButton.vue';
-import MomentWidget from '@/components/features/moment/MomentWidget.vue';
 
 const route = useRoute();
 const showSidebar = computed(() => (route.meta.showSidebar as boolean | undefined) ?? true);
-const showMomentWidget = computed(() => route.path == '/');
 </script>
 
 <template>
   <div class="layout-wrapper">
+    <a class="skip-link" href="#main-content">跳到正文</a>
     <Navbar />
     <Header />
-    <main class="page-main">
-      <MomentWidget v-if="showMomentWidget" />
+    <main id="main-content" class="page-main" tabindex="-1">
       <div class="main-layout">
         <div class="main-content" :class="!showSidebar ? 'full-width' : ''">
           <slot />
@@ -41,7 +39,7 @@ const showMomentWidget = computed(() => route.path == '/');
 .page-main {
   background: var(--flec-page-bg);
   width: 100%;
-  padding: 40px 0;
+  padding: clamp(28px, 4vw, 48px) 0;
   flex: 1;
 
   .main-layout {

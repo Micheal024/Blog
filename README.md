@@ -13,10 +13,8 @@
   </p>
 
   <p>
-    <a href="https://blog.talen.top">在线预览</a> /
-    <a href="https://ccnlf8xcz6k3.feishu.cn/wiki/space/7618178485001046989">使用文档</a> /
-    <a href="https://github.com/talen8/FlecBlog/issues/new">问题反馈</a> /
-    <a href="https://qm.qq.com/q/Zzm9XN6lOi">社群交流</a>
+    <a href="http://localhost:3001">本地预览</a> /
+    使用文档与问题反馈请在你自己的项目仓库中维护
   </p>
 
   <p>
@@ -117,7 +115,7 @@ API_URL=https://api.yourdomain.com/api/v1
 ```yaml
 services:
   server:
-    image: talen8/flec-server:latest
+    build: ./server
     container_name: flec_server
     restart: unless-stopped
     environment:
@@ -135,7 +133,7 @@ services:
       - flec-network
 
   blog:
-    image: talen8/flec-blog:latest
+    build: ./blog
     container_name: flec_blog
     restart: unless-stopped
     environment:
@@ -148,7 +146,7 @@ services:
       - server
 
   admin:
-    image: talen8/flec-admin:latest
+    build: ./admin
     container_name: flec_admin
     restart: unless-stopped
     environment:
@@ -189,7 +187,7 @@ services:
       retries: 5
 
   server:
-    image: talen8/flec-server:latest
+    build: ./server
     container_name: flec_server
     restart: unless-stopped
     environment:
@@ -210,7 +208,7 @@ services:
         condition: service_healthy
 
   blog:
-    image: talen8/flec-blog:latest
+    build: ./blog
     container_name: flec_blog
     restart: unless-stopped
     environment:
@@ -223,7 +221,7 @@ services:
       - server
 
   admin:
-    image: talen8/flec-admin:latest
+    build: ./admin
     container_name: flec_admin
     restart: unless-stopped
     environment:
@@ -461,7 +459,4 @@ FlecBlog 想做的不是“更复杂”，而是“更完整”。
 
 ## 联系方式
 
-如有问题，请通过以下方式联系：
-
-- Email: [talen2004@163.com](mailto:talen2004@163.com)
-- Issues: [GitHub Issues](https://github.com/talen8/FlecBlog/issues)
+如有问题，请通过你自己的项目仓库或站点联系方式处理。

@@ -23,6 +23,35 @@ html {
 }
 
 body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+@media screen and (max-width: 768px) {
+  // 原生滚动在触屏设备上更省电，也避免平滑滚动动画堆积。
+  html {
+    scroll-behavior: auto;
+  }
+
+  // 固定背景单独合成，减少页面滚动时的重绘范围。
+  .web_bg {
+    contain: paint;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
   margin: 0;
   padding: 0;
   font-family:
@@ -34,6 +63,25 @@ body {
     sans-serif;
   line-height: 2;
   color: var(--font-color);
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--theme-color);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  transform: translateY(-160%);
+  transition: transform 160ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 h1,
@@ -74,6 +122,7 @@ button {
   cursor: pointer;
   padding: 0;
   font-family: inherit;
+  color: inherit;
 }
 
 input,
@@ -92,8 +141,16 @@ select {
 
 // 焦点样式
 :focus-visible {
-  outline: 2px solid var(--theme-color);
-  outline-offset: 2px;
+  outline: 3px solid var(--theme-color);
+  outline-offset: 3px;
+}
+
+@media screen and (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
 }
 
 // 自定义滚动条

@@ -88,6 +88,7 @@
     v-if="formMounted"
     v-model="dialogVisible"
     :edit-friend="currentFriend"
+    :initial-friend="initialFriend"
     @success="handleFriendSuccess"
   />
   <friend-type-manager
@@ -99,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Link } from '@element-plus/icons-vue';
 import CommonList from '@/components/common/CommonList.vue';
@@ -119,6 +120,13 @@ const queryParams = ref<PaginationQuery>({ page: 1, page_size: 20 });
 const dialogVisible = ref(false);
 const currentFriend = ref<Friend | null>(null);
 const formMounted = ref(false);
+const initialFriend = ref<{
+  name?: string;
+  url?: string;
+  description?: string;
+  avatar?: string;
+  type_id?: number | null;
+} | null>(null);
 
 // 类型管理对话框
 const typeManagerVisible = ref(false);
@@ -143,12 +151,14 @@ const fetchFriends = async () => {
 
 const handleCreate = () => {
   currentFriend.value = null;
+  initialFriend.value = null;
   formMounted.value = true;
   dialogVisible.value = true;
 };
 
 const handleEdit = (friend: Friend) => {
   currentFriend.value = friend;
+  initialFriend.value = null;
   formMounted.value = true;
   dialogVisible.value = true;
 };
@@ -159,9 +169,19 @@ const handleTypeManage = () => {
 };
 
 const handleFriendSuccess = () => {
+  initialFriend.value = null;
   fetchFriends();
   // 同时刷新类型管理器的数据（更新友链数量）
   typeManagerRef.value?.refreshData();
+};
+
+const handleAgentPrepareFriend = (event: Event) => {
+  const detail = (event as CustomEvent<typeof initialFriend.value>).detail;
+  if (!detail?.url) return;
+  currentFriend.value = null;
+  initialFriend.value = detail;
+  formMounted.value = true;
+  dialogVisible.value = true;
 };
 
 const handleDelete = async (id: number) => {
@@ -187,7 +207,14 @@ const getRSSTimeClass = (rssLatime?: string): string => {
   return '';
 };
 
-onMounted(fetchFriends);
+onMounted(() => {
+  fetchFriends();
+  window.addEventListener('flec-admin-agent:prepare-friend', handleAgentPrepareFriend);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('flec-admin-agent:prepare-friend', handleAgentPrepareFriend);
+});
 </script>
 
 <style scoped>

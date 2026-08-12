@@ -440,8 +440,16 @@ func (s *ArticleService) Create(ctx context.Context, req *dto.CreateArticleReque
 		article.IsPublish = *req.IsPublish
 	}
 
-	// 如果是发布状态，自动设置发布时间
-	if article.IsPublish {
+	// 使用请求中的发布时间，并拒绝未来时间。
+	if req.PublishTime != nil && !req.PublishTime.IsZero() {
+		if req.PublishTime.After(utils.Now().Time) {
+			return nil, fmt.Errorf("发布时间不能晚于当前时间")
+		}
+		article.PublishTime = utils.FromJSONTime(req.PublishTime)
+	}
+
+	// 如果是发布状态且没有指定发布时间，自动设置为当前时间。
+	if article.IsPublish && article.PublishTime == nil {
 		now := utils.Now().Time
 		article.PublishTime = &now
 	}
@@ -545,8 +553,11 @@ func (s *ArticleService) Update(ctx context.Context, id uint, req *dto.UpdateArt
 		article.IsPublish = *req.IsPublish
 	}
 
-	// 先处理请求中的 PublishTime（仅当传入非空时间时才更新）
-	if req.PublishTime != nil && !req.PublishTime.IsZero() {
+	// 处理请求中的 PublishTime，并拒绝未来时间。
+	if req.PublishTime != nil {
+		if !req.PublishTime.IsZero() && req.PublishTime.After(utils.Now().Time) {
+			return nil, fmt.Errorf("发布时间不能晚于当前时间")
+		}
 		article.PublishTime = utils.FromJSONTime(req.PublishTime)
 	}
 

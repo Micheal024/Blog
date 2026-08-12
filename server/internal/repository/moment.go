@@ -66,7 +66,9 @@ func (r *MomentRepository) Get(ctx context.Context, id uint) (*model.Moment, err
 
 // Create 创建动态
 func (r *MomentRepository) Create(ctx context.Context, moment *model.Moment) error {
-	return r.db.WithContext(ctx).Create(moment).Error
+	// 明确写入 false，避免 GORM 在模型设置了默认值时省略零值，
+	// 使“未发布草稿”被数据库默认值意外改成已发布。
+	return r.db.WithContext(ctx).Select("Content", "IsPublish", "PublishTime").Create(moment).Error
 }
 
 // Update 更新动态

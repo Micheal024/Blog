@@ -409,6 +409,7 @@ func InitRouter(db *database.Database, conf *config.Config) *gin.Engine {
 		// ==================== 反馈管理 ====================
 		feedbackManagement := adminAPI.Group("/feedback")
 		{
+			feedbackManagement.GET("/summary/today", feedbackHandler.TodaySummary) // 今日反馈摘要
 			feedbackManagement.GET("", feedbackHandler.List)          // 获取反馈列表
 			feedbackManagement.GET("/:id", feedbackHandler.Get)       // 获取反馈详情
 			feedbackManagement.PUT("/:id", feedbackHandler.Update)    // 更新反馈
@@ -450,6 +451,9 @@ func InitRouter(db *database.Database, conf *config.Config) *gin.Engine {
 		aiManagement.POST("/summary", aiController.Summary)
 		aiManagement.POST("/ai-summary", aiController.AISummary)
 		aiManagement.POST("/title", aiController.Title)
+		aiManagement.POST("/agent/stream", aiController.AgentStream)
+		aiManagement.POST("/admin-agent/interpret", aiController.InterpretAdminAgent)
+		aiManagement.POST("/admin-agent/research", aiController.ResearchAdminAgent)
 
 		// ==================== RSS订阅管理 ====================
 		rssFeedManagement := adminAPI.Group("/rssfeed")

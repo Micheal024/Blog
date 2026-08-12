@@ -95,12 +95,14 @@ watch(
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="modelValue" class="modal" @click="close">
-        <div class="box" @click.stop>
+      <div v-if="modelValue" class="modal" @click.self="close">
+        <div class="box" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
           <!-- 标题栏 -->
           <div class="header">
-            <span class="title">搜索</span>
-            <button class="close" @click="close"><i class="ri-close-line"></i></button>
+            <h2 id="search-modal-title" class="title">搜索文章</h2>
+            <button class="close" type="button" aria-label="关闭搜索" @click="close">
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
           </div>
 
           <!-- 搜索栏 -->
@@ -108,6 +110,9 @@ watch(
             <input
               ref="inputRef"
               v-model="keyword"
+              type="search"
+              autocomplete="off"
+              aria-label="搜索文章关键词"
               placeholder="输入关键词搜索..."
               @keyup.esc="close"
             />
@@ -117,8 +122,9 @@ watch(
           <!-- 结果区域 -->
           <div v-if="hasSearched" class="results">
             <!-- 加载中 -->
-            <div v-if="loading" class="loading">
-              <i class="ri-loader-4-line spin"></i>
+            <div v-if="loading" class="loading" role="status" aria-live="polite">
+              <i class="ri-loader-4-line spin" aria-hidden="true"></i>
+              <span class="sr-only">正在搜索</span>
             </div>
             <!-- 有结果 -->
             <template v-else-if="articles.length > 0">
@@ -142,12 +148,12 @@ watch(
 
               <!-- 分页 -->
               <div v-if="totalPages > 1" class="pagination">
-                <button @click="prevPage" :disabled="page <= 1">
-                  <i class="ri-arrow-left-s-line"></i>
+                <button type="button" aria-label="上一页" @click="prevPage" :disabled="page <= 1">
+                  <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
                 </button>
                 <span>{{ page }} / {{ totalPages }}</span>
-                <button @click="nextPage" :disabled="page >= totalPages">
-                  <i class="ri-arrow-right-s-line"></i>
+                <button type="button" aria-label="下一页" @click="nextPage" :disabled="page >= totalPages">
+                  <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
                 </button>
               </div>
             </template>
@@ -167,23 +173,23 @@ watch(
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
+  background: rgba(19, 24, 28, 0.64);
   display: flex;
   align-items: flex-start;
-  padding: 100px 20px;
+  padding: max(5rem, env(safe-area-inset-top)) 20px 2rem;
   z-index: 10000;
   overflow-y: auto;
 }
 
 .box {
   background: var(--flec-card-bg);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--flec-border-color);
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(16, 22, 24, 0.24);
   width: 100%;
   max-width: 600px;
-  max-height: calc(100vh - 120px);
-  padding: 20px;
+  max-height: calc(100dvh - 7rem);
+  padding: 1.25rem;
   margin: 0 auto;
   position: relative;
   display: flex;
@@ -197,15 +203,16 @@ watch(
   margin-bottom: 12px;
 
   .title {
-    font-size: 1.1rem;
+    font-size: 1.125rem;
     font-weight: 600;
     color: var(--font-color);
+    margin: 0;
   }
 }
 
 .close {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: transparent;
   border: none;
@@ -226,10 +233,11 @@ watch(
   position: relative;
   display: flex;
   align-items: center;
+  min-height: 48px;
   padding: 8px 12px;
   background: var(--flec-page-bg);
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   transition: border-color 0.3s;
 
   &:focus-within {
@@ -288,9 +296,10 @@ watch(
 .item {
   display: flex;
   gap: 10px;
-  padding: 10px;
+  padding: 12px;
   background: var(--flec-page-bg);
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   margin-bottom: 8px;
   transition: background 0.2s;
   color: inherit;
@@ -298,6 +307,10 @@ watch(
 
   &:hover {
     background: var(--flec-heavy-bg);
+  }
+
+  &:focus-visible {
+    border-color: var(--theme-color);
   }
 
   img {
@@ -370,8 +383,8 @@ watch(
   color: var(--font-color);
 
   button {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
     border-radius: 6px;
     border: none;
     background: var(--flec-page-bg);
@@ -416,11 +429,13 @@ watch(
 
 @media screen and (max-width: 768px) {
   .modal {
-    padding: 80px 12px;
+    padding: max(1rem, env(safe-area-inset-top)) 12px 1rem;
+    align-items: center;
   }
 
   .box {
-    padding: 16px;
+    padding: 1rem;
+    max-height: calc(100dvh - 2rem);
   }
 
   .close {

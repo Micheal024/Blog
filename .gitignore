@@ -79,3 +79,6 @@ coverage.txt
 # 上传文件
 server/uploads/*
 !server/uploads/.gitkeep
+
+# 个人 AI 记忆/笔记目录（非项目代码）
+portable-long-term-memory/

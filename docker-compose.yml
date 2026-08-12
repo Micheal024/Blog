@@ -18,7 +18,9 @@ services:
       retries: 5
 
   server:
-    image: talen8/flec-server:latest
+    build:
+      context: ./server
+    image: flec-server:local
     container_name: flec_server
     restart: unless-stopped
     environment:
@@ -39,7 +41,9 @@ services:
         condition: service_healthy
 
   blog:
-    image: talen8/flec-blog:latest
+    build:
+      context: ./blog
+    image: flec-blog:local
     container_name: flec_blog
     restart: unless-stopped
     environment:
@@ -52,7 +56,9 @@ services:
       - server
 
   admin:
-    image: talen8/flec-admin:latest
+    build:
+      context: ./admin
+    image: flec-admin:local
     container_name: flec_admin
     restart: unless-stopped
     environment:

@@ -11,6 +11,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const contentRef = ref<HTMLElement | null>(null);
 
 const initMermaid = () => {
   mermaid.initialize({
@@ -21,7 +22,7 @@ const initMermaid = () => {
 };
 
 const renderMermaidDiagrams = async () => {
-  const elements = document.querySelectorAll('.mermaid:not(:has(svg))');
+  const elements = contentRef.value?.querySelectorAll('.mermaid:not(:has(svg))') || [];
 
   for (const element of elements) {
     try {
@@ -47,7 +48,7 @@ const renderedContent = computed(() => {
 let zoom: ReturnType<typeof mediumZoom> | null = null;
 
 const initZoom = () => {
-  const contentEl = document.querySelector('.markdown-content');
+  const contentEl = contentRef.value;
   if (!contentEl) return;
 
   const images = contentEl.querySelectorAll('img');
@@ -87,7 +88,7 @@ onUnmounted(() => {
 
 <template>
   <article class="post-content">
-    <div class="markdown-content" v-html="renderedContent"></div>
+    <div ref="contentRef" class="markdown-content" v-html="renderedContent"></div>
   </article>
 </template>
 
@@ -110,9 +111,11 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .post-content {
-  line-height: 1.8;
-  font-size: 1rem;
-  color: var(--theme-text-color);
+  max-width: 48rem;
+  margin: 0 auto;
+  line-height: 1.9;
+  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  color: var(--font-color);
   word-wrap: break-word;
 
   :deep(.markdown-content) {
@@ -160,6 +163,13 @@ onUnmounted(() => {
       border-radius: 4px;
       border-left: 4px solid #f56c6c;
     }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .post-content {
+    font-size: 1rem;
+    line-height: 1.85;
   }
 }
 </style>

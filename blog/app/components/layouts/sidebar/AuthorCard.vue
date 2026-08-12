@@ -101,6 +101,7 @@ onMounted(async () => {
 
     a {
       display: table-cell;
+      min-height: 44px;
       transition: all 0.2s;
 
       .headline {
@@ -120,6 +121,7 @@ onMounted(async () => {
 
   .card-info-btn {
     display: block;
+    min-height: 44px;
     margin-top: 14px;
     background-color: var(--flec-btn);
     color: #fff;
@@ -135,7 +137,12 @@ onMounted(async () => {
     margin: 6px 0 -6px;
 
     .icon {
-      margin: 0 10px;
+      display: inline-flex;
+      width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 2px;
       color: var(--font-color);
       font-size: 1.4em;
     }

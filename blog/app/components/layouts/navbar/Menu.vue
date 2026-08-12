@@ -17,12 +17,21 @@ const scrollToTop = () => {
 const displayTitle = computed(() => {
   return currentArticle.value?.title || blogConfig.value.title;
 });
+
+// 保留阅读相关入口在一级导航，将互动类入口收进“更多”，降低首屏信息密度。
+const primaryTitles = new Set(['归档', '分类', '标签', '关于']);
+const primaryMenus = computed(() =>
+  flatNavigationMenus.value.filter(menu => primaryTitles.has(menu.title))
+);
+const secondaryMenus = computed(() =>
+  flatNavigationMenus.value.filter(menu => !primaryTitles.has(menu.title))
+);
 </script>
 
 <template>
   <div class="nav-menu">
     <div class="menu-items" :class="{ hide: isScrollingDown && isFixed }">
-      <template v-for="menu in flatNavigationMenus" :key="menu.id">
+      <template v-for="menu in primaryMenus" :key="menu.id">
         <!-- 有子菜单的菜单项 -->
         <div v-if="menu.children && menu.children.length > 0" class="menu-item dropdown">
           <a v-if="menu.url" :href="menu.url" class="brighten" :aria-label="menu.title">
@@ -54,6 +63,22 @@ const displayTitle = computed(() => {
           <span>{{ menu.title }}</span>
         </a>
       </template>
+
+      <div v-if="secondaryMenus.length" class="menu-item dropdown more-menu">
+        <button class="brighten menu-label" type="button" aria-label="打开更多导航">
+          <span>更多</span>
+          <i class="ri-arrow-down-s-line arrow-icon"></i>
+        </button>
+        <ul class="dropdown-menu">
+          <li v-for="menu in secondaryMenus" :key="menu.id">
+            <a :href="menu.url" :aria-label="menu.title">
+              <i v-if="menu.icon" :class="menu.icon"></i>
+              <span>{{ menu.title }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
     </div>
     <div class="scroll-title" :class="{ show: isScrollingDown && isFixed }">
       <a
@@ -81,7 +106,7 @@ const displayTitle = computed(() => {
   .menu-items {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.25rem;
     opacity: 1;
     transform: translateY(0);
     transition: all 0.3s ease;
@@ -94,7 +119,8 @@ const displayTitle = computed(() => {
 
     a,
     .menu-label {
-      margin: 0 0.5rem;
+      min-height: 44px;
+      margin: 0 0.25rem;
       display: flex;
       align-items: center;
       gap: 0.3rem;
@@ -115,7 +141,8 @@ const displayTitle = computed(() => {
     .menu-item.dropdown {
       position: relative;
 
-      &:hover {
+      &:hover,
+      &:focus-within {
         .dropdown-menu {
           visibility: visible;
           opacity: 1;
@@ -140,8 +167,8 @@ const displayTitle = computed(() => {
         position: absolute;
         left: 50%;
         margin-top: 15px;
-        padding: 6px;
-        min-width: max-content;
+        padding: 8px;
+        min-width: 168px;
         opacity: 0;
         transform: translateX(-50%) translateY(-10px);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -158,7 +185,8 @@ const displayTitle = computed(() => {
         }
 
         li {
-          float: left;
+          display: block;
+          width: 100%;
           list-style: none;
           white-space: nowrap;
           opacity: 0;
@@ -172,8 +200,10 @@ const displayTitle = computed(() => {
           }
 
           a {
-            display: inline-block;
-            padding: 4px 14px;
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 10px 14px;
             margin: 0;
             width: 100%;
             color: var(--flec-nav-fixed-font);
@@ -191,6 +221,17 @@ const displayTitle = computed(() => {
             }
           }
         }
+      }
+
+      &.more-menu .dropdown-menu {
+        right: 0;
+        left: auto;
+        transform: translateY(-10px);
+      }
+
+      &.more-menu:hover .dropdown-menu,
+      &.more-menu:focus-within .dropdown-menu {
+        transform: translateY(0);
       }
     }
   }
@@ -229,6 +270,18 @@ const displayTitle = computed(() => {
 @media screen and (max-width: 900px) {
   .nav-menu {
     display: none;
+  }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1180px) {
+  .nav-menu .menu-items {
+    gap: 0;
+
+    a,
+    .menu-label {
+      margin: 0 0.125rem;
+      font-size: 0.92rem;
+    }
   }
 }
 </style>

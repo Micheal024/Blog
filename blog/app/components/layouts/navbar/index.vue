@@ -1,9 +1,10 @@
 <script setup lang="ts">
 const route = useRoute();
 const showHeader = computed(() => !!route.meta.typeHeader);
+const isHome = computed(() => route.path === '/');
 
 const { y } = useWindowScroll();
-const isFixed = computed(() => y.value > 0);
+const isFixed = computed(() => y.value > 12);
 const lastScrollY = ref(0);
 const isScrollingDown = ref(false);
 const showDrawer = ref(false);
@@ -20,7 +21,7 @@ const toggleDrawer = () => {
 </script>
 
 <template>
-  <nav id="navbar" :class="{ fixed: isFixed, 'no-header': !showHeader }">
+  <nav id="navbar" :class="{ fixed: isFixed, home: isHome, 'no-header': !showHeader }" aria-label="主导航">
     <div class="nav-left">
       <LayoutsNavbarAggregate />
       <LayoutsNavbarLogo />
@@ -53,9 +54,9 @@ const toggleDrawer = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6.5rem;
-  height: 4rem;
-  font-size: 1.1rem;
+  padding: 0 clamp(1rem, 5vw, 5.5rem);
+  height: var(--flec-navbar-height);
+  font-size: 1rem;
   position: sticky;
   top: 0;
   left: 0;
@@ -63,8 +64,21 @@ const toggleDrawer = () => {
   z-index: 50;
   background-color: transparent;
   transition:
-    background-color 0.5s ease,
-    opacity 0.5s ease-out;
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+
+  &.home {
+    background: var(--flec-home-hero-scrim);
+
+    // 首页首屏固定为深色画面，导航在两种全局主题下都保持白色。
+    .brighten {
+      color: #ffffff;
+
+      &:hover {
+        color: #ffffff;
+      }
+    }
+  }
 
   .nav-left {
     flex: 1;
@@ -107,6 +121,7 @@ const toggleDrawer = () => {
   &.fixed {
     background-color: var(--flec-nav-bg);
     opacity: 1;
+    box-shadow: 0 1px 0 rgba(76, 73, 72, 0.08);
 
     .brighten {
       @include fixed-text-color;
@@ -116,13 +131,14 @@ const toggleDrawer = () => {
 
 @media screen and (max-width: 1024px) {
   #navbar {
-    padding: 0 3rem;
+    padding: 0 1.5rem;
   }
 }
 
 @media screen and (max-width: 900px) {
   #navbar {
     padding: 0 1rem;
+    min-height: max(var(--flec-navbar-height), calc(3.5rem + env(safe-area-inset-top)));
   }
 }
 </style>

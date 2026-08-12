@@ -77,7 +77,7 @@
           "
         >
           <div style="display: flex; align-items: center; gap: 4px">
-            <el-icon size="14" style="color: #409eff">
+            <el-icon size="14" style="color: var(--admin-primary)">
               <View />
             </el-icon>
             <span>{{ row.view_count || 0 }}</span>
@@ -105,7 +105,7 @@
             v-if="row.update_time && row.update_time !== row.publish_time"
             style="display: flex; align-items: center; justify-content: center; gap: 4px"
           >
-            <el-icon size="13" style="color: #409eff">
+            <el-icon size="13" style="color: var(--admin-primary)">
               <EditPen />
             </el-icon>
             <span>{{ formatDateTime(row.update_time) }}</span>
@@ -125,6 +125,25 @@
       </template>
     </el-table-column>
   </common-list>
+
+  <!-- 新增文章模式选择：Agent 流程复用现有入口，手动编辑行为保持不变 -->
+  <el-dialog v-model="createModeDialogVisible" title="新增文章" width="560px" destroy-on-close>
+    <div class="create-mode-grid">
+      <button class="create-mode-card" type="button" @click="handleCreateManual">
+        <el-icon :size="28"><EditPen /></el-icon>
+        <span class="create-mode-title">手动编辑</span>
+        <span class="create-mode-desc">直接打开现有文章编辑器，自由编写和排版</span>
+      </button>
+      <button class="create-mode-card agent" type="button" @click="handleCreateAgent">
+        <el-icon :size="28"><MagicStick /></el-icon>
+        <span class="create-mode-title">Agent 写作及排版</span>
+        <span class="create-mode-desc">提供素材，先确认大纲，再生成正文并交给你审阅</span>
+      </button>
+    </div>
+    <template #footer>
+      <el-button @click="createModeDialogVisible = false">取消</el-button>
+    </template>
+  </el-dialog>
 
   <!-- 弹窗组件：懒挂载，首次打开时才渲染 -->
   <category-manager v-if="categoryMounted" v-model="categoryDialogVisible" />
@@ -172,15 +191,15 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .export-option:hover {
-  border-color: #409eff;
-  background: #f5f7fa;
+  border-color: var(--admin-primary);
+  background: var(--admin-primary-soft);
 }
 
 .export-option.disabled {
@@ -217,7 +236,7 @@
 .option-title {
   font-size: 15px;
   font-weight: 500;
-  color: #303133;
+  color: var(--admin-ink);
   margin-bottom: 4px;
 }
 
@@ -225,13 +244,63 @@
   font-size: 12px;
   color: #909399;
 }
+
+.create-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.create-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 170px;
+  padding: 20px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 10px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.create-mode-card:hover,
+.create-mode-card.agent:hover {
+  border-color: var(--el-color-primary);
+  box-shadow: 0 8px 24px rgb(182 90 58 / 12%);
+  transform: translateY(-2px);
+}
+
+.create-mode-card.agent {
+  border-color: rgb(182 90 58 / 45%);
+}
+
+.create-mode-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.create-mode-desc {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .create-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { View, ChatDotRound, Upload, EditPen, Loading } from '@element-plus/icons-vue';
+import { View, ChatDotRound, Upload, EditPen, Loading, MagicStick } from '@element-plus/icons-vue';
 import CommonList from '@/components/common/CommonList.vue';
 import type { Article } from '@/types/article';
 import type { PaginationQuery } from '@/types/request';
@@ -249,6 +318,7 @@ const tagMounted = ref(false);
 const articleList = ref<Article[]>([]);
 const total = ref(0);
 const queryParams = ref<PaginationQuery>({ page: 1, page_size: 20 });
+const createModeDialogVisible = ref(false);
 
 const openCategoryManager = () => {
   categoryMounted.value = true;
@@ -276,7 +346,17 @@ const fetchArticles = async () => {
   }
 };
 
-const handleCreate = () => router.push('/articles/create');
+const handleCreate = () => {
+  createModeDialogVisible.value = true;
+};
+const handleCreateManual = () => {
+  createModeDialogVisible.value = false;
+  router.push('/articles/create');
+};
+const handleCreateAgent = () => {
+  createModeDialogVisible.value = false;
+  router.push('/articles/agent');
+};
 const handleEdit = (id: number) => router.push(`/articles/edit/${id}`);
 
 const handleDelete = async (id: number) => {

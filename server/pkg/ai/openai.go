@@ -19,6 +19,7 @@ type OpenAIClient struct {
 type OpenAIRequest struct {
 	Model    string          `json:"model"`
 	Messages []OpenAIMessage `json:"messages"`
+	Stream   bool            `json:"stream,omitempty"`
 }
 
 // OpenAIMessage 消息结构

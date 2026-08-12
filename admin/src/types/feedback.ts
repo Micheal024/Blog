@@ -35,6 +35,15 @@ export interface FeedbackListData {
   page_size: number;
 }
 
+export interface FeedbackDailySummary {
+  date: string;
+  total: number;
+  pending: number;
+  resolved: number;
+  closed: number;
+  items: Feedback[];
+}
+
 // 更新反馈请求
 export interface FeedbackUpdateRequest {
   status: FeedbackStatus;

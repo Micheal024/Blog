@@ -16,9 +16,9 @@ const isImageIcon = (icon: string) => {
 
 <template>
   <div v-if="topAggregateMenus.length > 0" class="nav-aggregate">
-    <div class="aggregate-trigger brighten">
+    <button class="aggregate-trigger brighten" type="button" aria-label="打开聚合导航">
       <i class="ri-apps-line ri-lg"></i>
-    </div>
+    </button>
 
     <!-- 聚合下拉菜单 -->
     <div class="aggregate-dropdown">
@@ -65,7 +65,14 @@ const isImageIcon = (icon: string) => {
   margin-right: 30px;
 
   .aggregate-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   .aggregate-dropdown {
@@ -158,7 +165,8 @@ const isImageIcon = (icon: string) => {
     }
   }
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     .aggregate-dropdown {
       opacity: 1;
       visibility: visible;

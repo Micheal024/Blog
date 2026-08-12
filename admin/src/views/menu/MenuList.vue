@@ -61,6 +61,7 @@
         :edit-menu="currentMenu"
         :parent-menu="parentMenu"
         :current-type="selectedType"
+        :initial-menu="agentMenuDraft"
         @success="fetchMenuTree"
       />
     </template>
@@ -68,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onBeforeUnmount, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import CommonList from '@/components/common/CommonList.vue';
 import type { MenuTreeNode } from '@/types/menu';
@@ -81,6 +82,7 @@ const selectedType = ref<string>('aggregate');
 const dialogVisible = ref(false);
 const currentMenu = ref<MenuTreeNode | null>(null);
 const parentMenu = ref<MenuTreeNode | null>(null);
+const agentMenuDraft = ref<{ title?: string; url?: string; sort?: string; menu_type?: string } | null>(null);
 
 // 菜单类型选项
 const menuTypeOptions = [
@@ -116,6 +118,17 @@ const handleTypeChange = () => {
 const handleCreate = () => {
   currentMenu.value = null;
   parentMenu.value = null;
+  agentMenuDraft.value = null;
+  dialogVisible.value = true;
+};
+
+const handleAgentPrepareMenu = (event: Event) => {
+  const draft = (event as CustomEvent<{ title?: string; url?: string; sort?: string; menu_type?: string }>).detail || {};
+  agentMenuDraft.value = draft;
+  currentMenu.value = null;
+  parentMenu.value = null;
+  const availableTypes = new Set(['aggregate', 'navigation', 'footer']);
+  if (draft.menu_type && availableTypes.has(draft.menu_type)) selectedType.value = draft.menu_type;
   dialogVisible.value = true;
 };
 
@@ -207,6 +220,11 @@ const handleDelete = async (id: number) => {
 
 onMounted(() => {
   fetchMenuTree();
+  window.addEventListener('flec-admin-agent:prepare-menu', handleAgentPrepareMenu);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('flec-admin-agent:prepare-menu', handleAgentPrepareMenu);
 });
 </script>
 

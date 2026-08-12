@@ -98,18 +98,19 @@ type ArticleWebResponse struct {
 
 // CreateArticleRequest 创建文章请求
 type CreateArticleRequest struct {
-	Title      string `json:"title" binding:"required"`
-	Slug       string `json:"slug"` // 自定义文章Slug
-	Content    string `json:"content" binding:"required"`
-	Summary    string `json:"summary"`
-	Cover      string `json:"cover"`
-	Location   string `json:"location"`    // 发布地点
-	IsPublish  *bool  `json:"is_publish"`  // 是否发布
-	IsTop      *bool  `json:"is_top"`      // 是否置顶
-	IsEssence  *bool  `json:"is_essence"`  // 是否精选
-	IsOutdated *bool  `json:"is_outdated"` // 是否过时
-	CategoryID *uint  `json:"category_id"`
-	TagIDs     []uint `json:"tag_ids"`
+	Title       string          `json:"title" binding:"required"`
+	Slug        string          `json:"slug"` // 自定义文章Slug
+	Content     string          `json:"content" binding:"required"`
+	Summary     string          `json:"summary"`
+	Cover       string          `json:"cover"`
+	Location    string          `json:"location"`    // 发布地点
+	IsPublish   *bool           `json:"is_publish"`  // 是否发布
+	IsTop       *bool           `json:"is_top"`      // 是否置顶
+	IsEssence   *bool           `json:"is_essence"`  // 是否精选
+	IsOutdated  *bool           `json:"is_outdated"` // 是否过时
+	CategoryID  *uint           `json:"category_id"`
+	TagIDs      []uint          `json:"tag_ids"`
+	PublishTime *utils.JSONTime `json:"publish_time"`
 }
 
 // UpdateArticleRequest 更新文章请求

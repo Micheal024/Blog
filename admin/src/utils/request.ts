@@ -9,7 +9,7 @@ interface ApiResponse<T = any> {
 }
 
 // 获取 API URL（优先使用运行时配置）
-const getApiUrl = () => {
+export const getApiUrl = () => {
   // @ts-ignore
   return (
     window.__APP_CONFIG__?.apiUrl || import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1'
@@ -134,6 +134,12 @@ request.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    // 403 表示账号已登录但没有后台权限，给出可读的中文提示。
+    if (error.response?.status === 403) {
+      const message = (error.response.data as ApiResponse | undefined)?.message;
+      return Promise.reject(new Error(message || '当前账号没有后台管理权限，请使用管理员账号登录'));
     }
 
     // 其他错误直接返回

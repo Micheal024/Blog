@@ -10,7 +10,6 @@ interface Props {
 
 const props = defineProps<Props>();
 const { success, info } = useToast();
-const { triggerOnComment } = useBindEmail();
 
 // 获取评论上下文
 const context = useCommentContext();
@@ -55,22 +54,13 @@ const errors = ref({
 });
 
 // 计算属性
-const isLoggedIn = useAuth();
 const isReplyMode = computed(() => !!props.replyTo);
-const isUserInfoFilled = computed(() => nickname.value.trim() && email.value.trim());
-const shouldShowSend = computed(() => isLoggedIn.value || isUserInfoFilled.value);
 const mainBtn = computed(() => {
   if (isSubmitting.value) return { text: '发送中...', icon: 'ri-loader-4-line rotating' };
-  return shouldShowSend.value
-    ? { text: '发送', icon: 'ri-send-plane-fill' }
-    : { text: '登录', icon: 'ri-login-box-line' };
+  return { text: '发送', icon: 'ri-send-plane-fill' };
 });
 
-const secondaryBtn = computed(() =>
-  isUserInfoFilled.value
-    ? { text: '登录', icon: 'ri-login-box-line' }
-    : { text: '发送', icon: 'ri-send-plane-fill' }
-);
+const secondaryBtn = computed(() => ({ text: '发送', icon: 'ri-send-plane-fill' }));
 const renderedMarkdown = computed(() => renderSimpleMarkdown(commentContent.value));
 const guestPrivacyNotice = [
   '游客无需注册即可评论。',
@@ -97,7 +87,6 @@ const resetToDefaultHeight = () => {
 const validateForm = () => {
   errors.value = { nickname: '', email: '', website: '', content: '' };
 
-  if (!isLoggedIn.value) {
     const nick = nickname.value.trim();
     if (!nick) {
       errors.value.nickname = '请输入昵称';
@@ -122,8 +111,6 @@ const validateForm = () => {
       errors.value.website = '网站地址格式不正确';
       return false;
     }
-  }
-
   if (!commentContent.value.trim()) {
     errors.value.content = '请输入评论内容';
     return false;
@@ -164,13 +151,11 @@ const handleSubmitComment = async () => {
     }
 
     const content = commentContent.value.trim();
-    const guestInfo = !isLoggedIn.value
-      ? {
-          nickname: nickname.value.trim(),
-          email: email.value.trim(),
-          website: website.value.trim() || undefined,
-        }
-      : undefined;
+    const guestInfo = {
+      nickname: nickname.value.trim(),
+      email: email.value.trim(),
+      website: website.value.trim() || undefined,
+    };
 
     if (isReplyMode.value && props.commentId) {
       await context.addReply(props.commentId, content, guestInfo);
@@ -180,22 +165,19 @@ const handleSubmitComment = async () => {
       await context.addComment(content, guestInfo);
     }
 
-    if (!isLoggedIn.value) {
-      localStorage.setItem(
-        'guest_info',
-        JSON.stringify({
-          nickname: nickname.value.trim(),
-          email: email.value.trim(),
-          website: website.value.trim(),
-        })
-      );
-    }
+    localStorage.setItem(
+      'guest_info',
+      JSON.stringify({
+        nickname: nickname.value.trim(),
+        email: email.value.trim(),
+        website: website.value.trim(),
+      })
+    );
 
     commentContent.value = '';
     resetToDefaultHeight();
     success('评论发表成功');
 
-    if (isLoggedIn.value) triggerOnComment();
   } catch (error: any) {
     errors.value.email = error.message || error.response?.data?.message || '评论发表失败';
   } finally {
@@ -203,12 +185,11 @@ const handleSubmitComment = async () => {
   }
 };
 
-const handleLogin = () => context.showLogin();
-const handleMainAction = () => (shouldShowSend.value ? handleSubmitComment() : handleLogin());
+const handleMainAction = () => handleSubmitComment();
 const handleSecondaryAction = (event: Event) => {
   event.stopPropagation();
   showExpandedBtn.value = false;
-  isUserInfoFilled.value ? handleLogin() : handleSubmitComment();
+  handleSubmitComment();
 };
 const toggleExpandedBtn = (event: Event) => {
   event.stopPropagation();
@@ -363,7 +344,7 @@ onUnmounted(() => {
 
 <template>
   <div class="comment-input" :class="{ 'reply-mode': isReplyMode }">
-    <template v-if="!isLoggedIn">
+    <template>
       <div class="user-info-row">
         <div class="input-wrapper">
           <input
@@ -524,7 +505,7 @@ onUnmounted(() => {
         >
           <i :class="mainBtn.icon"></i>{{ mainBtn.text }}
         </button>
-        <template v-if="!isLoggedIn">
+        <template>
           <button
             class="submit-btn expand-btn"
             @click="toggleExpandedBtn"

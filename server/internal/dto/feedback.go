@@ -41,6 +41,18 @@ type FeedbackResponse struct {
 	FeedbackTime utils.JSONTime  `json:"feedback_time"` // 反馈时间
 }
 
+// FeedbackDailySummaryResponse is a compact, read-only overview used by the
+// management assistant. Items intentionally include only the latest records
+// needed to answer an operational question without navigating away.
+type FeedbackDailySummaryResponse struct {
+	Date     string             `json:"date"`
+	Total    int                `json:"total"`
+	Pending  int                `json:"pending"`
+	Resolved int                `json:"resolved"`
+	Closed   int                `json:"closed"`
+	Items    []FeedbackResponse `json:"items"`
+}
+
 // UpdateFeedbackRequest 更新反馈请求
 type UpdateFeedbackRequest struct {
 	Status     string `json:"status" binding:"required,oneof=pending resolved closed"`

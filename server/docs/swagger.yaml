@@ -1727,8 +1727,8 @@ definitions:
     type: object
 info:
   contact:
-    email: talen2004@163.com
-    name: M.Talen
+    email: admin@example.com
+    name: Micheal024
   description: 一个基于 Go 语言的现代化博客后端服务
   license:
     name: MIT

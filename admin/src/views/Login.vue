@@ -40,18 +40,23 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { login } from '@/api/user';
 import { fetchUserInfo, setTokens, clearAuthState } from '@/utils/auth';
 import type { LoginParams } from '@/types/user';
 
 const router = useRouter();
+const route = useRoute();
 const loading = ref(false);
 const formState = reactive<LoginParams>({
   email: '',
   password: '',
 });
+
+if (route.query.reason === 'admin_required') {
+  ElMessage.warning('当前账号不是管理员，请使用管理员账号登录后台');
+}
 
 const handleLogin = async () => {
   if (!formState.email || !formState.password) {

@@ -568,16 +568,11 @@ INSERT INTO friend_types (name, sort, is_visible)
 SELECT '友情链接', 5, TRUE
 WHERE NOT EXISTS (SELECT 1 FROM friend_types WHERE name = '友情链接');
 
--- 插入示例友链
-INSERT INTO friends (name, url, description, avatar, screenshot, sort, is_invalid, is_pending, type)
-SELECT '爱吃猫的鱼', 'https://talen.top/', '前景可待 未来可期', 'https://image.talen.top/20251229184705_wgsva7g9.png', 'https://image.talen.top/20251229175030_heptu6ds.png', 5, FALSE, FALSE, 1
-WHERE NOT EXISTS (SELECT 1 FROM friends WHERE url = 'https://blog.talen.top/');
-
 -- 插入 settings 初始数据
 
 -- 基本配置
 INSERT INTO settings (key, value, "group", is_public) VALUES
-('basic.author', 'talen8', 'basic', TRUE),
+('basic.author', 'Micheal024', 'basic', TRUE),
 ('basic.author_email', 'your-email@example.com', 'basic', TRUE),
 ('basic.author_desc', '前景可待 未来可期', 'basic', TRUE),
 ('basic.author_avatar', '', 'basic', TRUE),
@@ -591,8 +586,8 @@ ON CONFLICT (key) DO NOTHING;
 
 -- 博客配置
 INSERT INTO settings (key, value, "group", is_public) VALUES
-('blog.title', 'FlecBLOG', 'blog', TRUE),
-('blog.subtitle', 'FlecBLOG', 'blog', TRUE),
+('blog.title', 'Micheal024', 'blog', TRUE),
+('blog.subtitle', 'Micheal024', 'blog', TRUE),
 ('blog.slogan', '分享技术，记录生活', 'blog', TRUE),
 ('blog.description', 'FlecBLOG - 基于 Go + Vue 的现代化博客系统', 'blog', TRUE),
 ('blog.keywords', '博客,技术,编程,Go,Vue', 'blog', TRUE),
@@ -702,9 +697,9 @@ BEGIN
     RETURNING id INTO aggregate_id;
     
     INSERT INTO menus (type, parent_id, title, url, icon, sort, is_enabled) VALUES
-    ('aggregate', aggregate_id, '主页', 'https://talen.top', 'ri-home-line', 1, TRUE),
-    ('aggregate', aggregate_id, '博客', 'https://blog.talen.top', 'ri-article-line', 2, TRUE),
-    ('aggregate', aggregate_id, 'GitHub', 'https://github.com/talen8', 'ri-github-fill', 3, TRUE);
+    ('aggregate', aggregate_id, '主页', '/', 'ri-home-line', 1, TRUE),
+    ('aggregate', aggregate_id, '归档', '/archive', 'ri-archive-line', 2, TRUE),
+    ('aggregate', aggregate_id, '关于', '/about', 'ri-user-line', 3, TRUE);
 
     -- 顶部导航菜单 (navigation)
     INSERT INTO menus (type, parent_id, title, url, icon, sort, is_enabled) VALUES

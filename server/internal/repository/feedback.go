@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"flec_blog/internal/model"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -10,6 +11,35 @@ import (
 // FeedbackRepository 反馈仓储
 type FeedbackRepository struct {
 	db *gorm.DB
+}
+
+// ListByFeedbackTime returns records from one local-time range, newest first.
+// The assistant uses it only for read-only operational summaries.
+func (r *FeedbackRepository) ListByFeedbackTime(ctx context.Context, start, end time.Time, limit int) ([]model.Feedback, error) {
+	var feedbacks []model.Feedback
+	err := r.db.WithContext(ctx).
+		Where("feedback_time >= ? AND feedback_time < ?", start, end).
+		Order("feedback_time DESC").
+		Limit(limit).
+		Find(&feedbacks).Error
+	return feedbacks, err
+}
+
+// CountByFeedbackTime returns exact daily status counts while the caller can
+// request only a small set of latest items for the assistant summary.
+func (r *FeedbackRepository) CountByFeedbackTime(ctx context.Context, start, end time.Time) (total, pending, resolved, closed int64, err error) {
+	base := r.db.WithContext(ctx).Model(&model.Feedback{}).Where("feedback_time >= ? AND feedback_time < ?", start, end)
+	if err = base.Count(&total).Error; err != nil {
+		return
+	}
+	if err = base.Where("status = ?", "pending").Count(&pending).Error; err != nil {
+		return
+	}
+	if err = base.Where("status = ?", "resolved").Count(&resolved).Error; err != nil {
+		return
+	}
+	err = base.Where("status = ?", "closed").Count(&closed).Error
+	return
 }
 
 // NewFeedbackRepository 创建反馈仓储实例

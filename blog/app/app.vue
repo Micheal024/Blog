@@ -6,8 +6,6 @@ import { getSiteStats } from '@/composables/api/stats';
 import { getSettingGroup } from '@/composables/api/sysconfig';
 
 const { toasts } = useToast();
-const { showLoginModal } = useLoginModal();
-const { showBindEmailModal, triggerGlobal, onBindSuccess } = useBindEmail();
 
 // 全局数据
 const { blogConfig, basicConfig, oauthConfig, uploadConfig } = useSysConfig();
@@ -80,12 +78,6 @@ if (globalData.value) {
     tagsTotal.value = globalData.value.tagsTotal;
   }
 }
-
-// 全局路由切换时触发邮箱绑定提示
-const router = useRouter();
-router.afterEach(() => {
-  triggerGlobal();
-});
 
 // 背景图片
 const bgImage = computed(() => blogConfig.value.background_image || '/bg.webp');
@@ -198,12 +190,6 @@ useHead({
 
   <!-- Toast 消息提示 -->
   <UiToast v-for="toast in toasts" :key="toast.id" v-bind="toast" />
-
-  <!-- 登录弹窗 -->
-  <FeaturesModalsLoginModal v-model="showLoginModal" />
-
-  <!-- 邮箱绑定弹窗 -->
-  <FeaturesModalsBindEmailModal v-model="showBindEmailModal" @success="onBindSuccess" />
 
   <!-- 右键菜单 -->
   <UiContextMenu />

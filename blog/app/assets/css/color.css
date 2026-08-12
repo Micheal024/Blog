@@ -3,18 +3,21 @@
   /* 主题色 */
   --theme-color: #49B1F5;
   --theme-meta-color: #666666;
+  --flec-navbar-height: 4.5rem;
+  /* 首页在浅色模式下复用深色模式的背景暗度。 */
+  --flec-home-hero-scrim: rgba(18, 18, 18, 0.69);
 
   /* 基础颜色 */
   --font-color: #4c4948;
   --font-light-color: #ffffff;
 
   /* 卡片和背景 */
-  --flec-card-bg: #ffffffd0;
-  --flec-page-bg: #ffffff66;
+  --flec-card-bg: #fffffff2;
+  --flec-page-bg: #fbfaf8f5;
   --flec-btn: #49B1F5;
   --flec-btn-hover: #78c2f4ff;
   --flec-heavy-bg: #f5f5f5;
-  --flec-border: #e0e0e0;
+  --flec-border: #e2ddd5;
 
   /* 导航栏 */
   --flec-nav-font: #eeeeee;
@@ -22,7 +25,7 @@
   --flec-nav-fixed-font: #4c4948;
   --flec-nav-fixed-font-hover: #33302f;
   --flec-nav-focus: #49B1F5;
-  --flec-nav-bg: #fffffff2;
+  --flec-nav-bg: #fffdf9f2;
   --flec-nav-menu-bg: #f6f8fa;
   --flec-nav-menu-bg-hover: #49B1F5;
 
@@ -57,9 +60,11 @@
 [data-theme='dark'] {
   --font-color: #ffffffb3;
   --font-light-color: #ffffffb3;
+  /* 深色模式已有全局背景遮罩，首页不再重复叠加。 */
+  --flec-home-hero-scrim: transparent;
 
-  --flec-card-bg: #121212b0;
-  --flec-page-bg: #00000000;
+  --flec-card-bg: #1d1c1ae8;
+  --flec-page-bg: #171614f2;
   --flec-btn: #1f1f1f;
   --flec-btn-hover: #787878;
   --flec-heavy-bg: #1f1f1f;

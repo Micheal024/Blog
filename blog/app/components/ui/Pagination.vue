@@ -134,6 +134,7 @@ const isEllipsis = (page: number | string): page is string => {
         class="pagination-btn"
         :class="{ disabled: !hasPrev }"
         :disabled="!hasPrev"
+        aria-label="上一页"
         @click="prevPage"
       >
         <i class="ri-arrow-left-s-line"></i>
@@ -146,6 +147,8 @@ const isEllipsis = (page: number | string): page is string => {
           v-else
           class="pagination-btn pagination-number"
           :class="{ active: page === currentPage }"
+          :aria-label="`第 ${page} 页`"
+          :aria-current="page === currentPage ? 'page' : undefined"
           @click="goToPage(page)"
         >
           {{ page }}
@@ -157,6 +160,7 @@ const isEllipsis = (page: number | string): page is string => {
         class="pagination-btn"
         :class="{ disabled: !hasNext }"
         :disabled="!hasNext"
+        aria-label="下一页"
         @click="nextPage"
       >
         <i class="ri-arrow-right-s-line"></i>
@@ -180,13 +184,13 @@ const isEllipsis = (page: number | string): page is string => {
   }
 
   .pagination-btn {
-    min-width: 40px;
-    height: 40px;
+    min-width: 44px;
+    min-height: 44px;
     background: var(--flec-card-bg);
     color: var(--font-color);
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -209,6 +213,10 @@ const isEllipsis = (page: number | string): page is string => {
       cursor: not-allowed;
     }
 
+    &:active:not(.disabled):not(.active) {
+      transform: scale(0.94);
+    }
+
     i {
       font-size: 1.5rem;
     }
@@ -227,12 +235,12 @@ const isEllipsis = (page: number | string): page is string => {
     padding: 14px 0;
 
     .pagination-controls {
-      gap: 6px;
+      gap: 8px;
     }
 
     .pagination-btn {
-      min-width: 34px;
-      height: 34px;
+      min-width: 44px;
+      min-height: 44px;
       font-size: 0.95rem;
 
       i {

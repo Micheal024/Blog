@@ -142,6 +142,11 @@ export const isSuperAdmin = (): boolean => {
   return currentUser.value?.role === 'super_admin';
 };
 
+/** 当前用户是否具备后台管理权限 */
+export const isAdminOrAbove = (): boolean => {
+  return currentUser.value?.role === 'super_admin' || currentUser.value?.role === 'admin';
+};
+
 /**
  * 检查用户是否已经登录（是否有access token）
  * @returns {boolean} true表示已登录，false表示未登录

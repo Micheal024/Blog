@@ -83,16 +83,29 @@ useSeoMeta({
 </script>
 
 <template>
-  <div>
+  <div class="home-page">
+    <FeaturesMomentWidget />
+
+    <section class="home-feed" aria-labelledby="latest-articles-title">
+      <div class="home-feed-heading">
+        <div>
+          <p class="eyebrow">LATEST WRITING</p>
+          <h2 id="latest-articles-title">最新文章</h2>
+        </div>
+        <NuxtLink v-if="total > 0" class="archive-link" to="/archive">
+          查看全部 <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </NuxtLink>
+      </div>
+
     <!-- 瀑布流布局 -->
-    <div v-if="homeLayout === 'waterfall'" id="post-list">
-      <div v-for="article in articles" :key="article.id" class="post-items">
+    <div v-if="articles.length && homeLayout === 'waterfall'" id="post-list">
+      <article v-for="article in articles" :key="article.id" class="post-items">
         <div v-if="article.is_top || article.is_essence" class="post-badge">
           <span v-if="article.is_top" class="badge-top">置顶</span>
           <span v-else-if="article.is_essence" class="badge-essence">精选</span>
         </div>
         <div v-if="article.cover" class="post-cover">
-          <NuxtLink :to="article.url">
+          <NuxtLink :to="article.url" :aria-label="`阅读文章：${article.title}`">
             <NuxtImg :src="article.cover" :alt="article.title" loading="lazy" />
           </NuxtLink>
         </div>
@@ -128,12 +141,12 @@ useSeoMeta({
             {{ article.summary }}
           </div>
         </div>
-      </div>
+      </article>
     </div>
 
     <!-- 单列布局 -->
-    <div v-else class="single-column-list">
-      <div v-for="article in articles" :key="article.id" class="single-column-item">
+    <div v-else-if="articles.length" class="single-column-list">
+      <article v-for="article in articles" :key="article.id" class="single-column-item">
         <div class="single-column-info">
           <NuxtLink class="single-column-title" :to="article.url">{{ article.title }}</NuxtLink>
           <div class="single-column-meta">
@@ -166,10 +179,20 @@ useSeoMeta({
             <span v-if="article.is_top" class="badge-top">置顶</span>
             <span v-else-if="article.is_essence" class="badge-essence">精选</span>
           </div>
-          <NuxtLink :to="article.url">
+          <NuxtLink :to="article.url" :aria-label="`阅读文章：${article.title}`">
             <NuxtImg :src="article.cover" :alt="article.title" loading="lazy" />
           </NuxtLink>
         </div>
+      </article>
+    </div>
+
+    <div v-else class="home-empty" role="status">
+      <i class="ri-quill-pen-line" aria-hidden="true"></i>
+      <h3>新的文章正在酝酿</h3>
+      <p>先去看看最近的动态，或从分类与归档中慢慢逛起。</p>
+      <div class="empty-actions">
+        <NuxtLink to="/moment">看看动态</NuxtLink>
+        <NuxtLink class="secondary" to="/categories">浏览分类</NuxtLink>
       </div>
     </div>
 
@@ -181,6 +204,7 @@ useSeoMeta({
       :page-size="pageSize"
       @change="handlePageChange"
     />
+    </section>
   </div>
 </template>
 
@@ -245,10 +269,108 @@ useSeoMeta({
   margin: 6px 0;
   font-size: 1.55rem;
   line-height: 1.4;
-  transition: all 0.2s ease-in-out;
+  transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
 }
 
 // 文章列表样式（瀑布流）
+.home-page {
+  width: 100%;
+}
+
+.home-feed {
+  min-width: 0;
+}
+
+.home-feed-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  .eyebrow {
+    margin-bottom: 4px;
+    color: var(--theme-color);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    font-weight: 600;
+  }
+
+  .archive-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 6px;
+    color: var(--theme-meta-color);
+    font-size: 0.92rem;
+
+    &:hover {
+      color: var(--theme-color);
+    }
+  }
+}
+
+.home-empty {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  border: 1px dashed var(--flec-border);
+  border-radius: 14px;
+  background: var(--flec-card-bg);
+  text-align: center;
+
+  > i {
+    margin-bottom: 12px;
+    color: var(--theme-color);
+    font-size: 2.2rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  p {
+    max-width: 32rem;
+    margin-top: 6px;
+    color: var(--theme-meta-color);
+    line-height: 1.7;
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+
+    a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--theme-color);
+      color: #fff;
+
+      &.secondary {
+        border: 1px solid var(--flec-border);
+        background: transparent;
+        color: var(--font-color);
+      }
+    }
+  }
+}
+
 #post-list {
   position: relative;
   width: 100%;
@@ -290,7 +412,26 @@ useSeoMeta({
 
       .article-meta-wrap {
         @include article-meta-style;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        row-gap: 4px;
       }
+
+      .post-desc {
+        display: -webkit-box;
+        margin-top: 12px;
+        overflow: hidden;
+        color: var(--theme-meta-color);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+      }
+    }
+
+    &:hover .article-title {
+      color: var(--theme-color);
     }
   }
 }
@@ -325,12 +466,19 @@ useSeoMeta({
       }
 
       .single-column-desc {
-        margin-top: 15px;
-        height: 3.2em;
+        display: -webkit-box;
+        margin-top: 12px;
         font-size: 1rem;
-        line-height: 1.6;
+        line-height: 1.7;
         overflow: hidden;
+        color: var(--theme-meta-color);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
       }
+    }
+
+    &:hover .single-column-title {
+      color: var(--theme-color);
     }
 
     .single-column-cover {
@@ -397,6 +545,10 @@ useSeoMeta({
 }
 
 @media screen and (max-width: 768px) {
+  .home-feed-heading {
+    margin-bottom: 16px;
+  }
+
   #post-list {
     .post-items {
       .post-info {
@@ -408,12 +560,12 @@ useSeoMeta({
         }
 
         .article-meta-wrap {
-          font-size: 0.78rem;
+          font-size: 0.82rem;
           flex-wrap: wrap;
         }
 
         .post-desc {
-          font-size: 0.88rem;
+          font-size: 0.94rem;
           line-height: 1.6;
         }
       }
@@ -438,11 +590,11 @@ useSeoMeta({
         }
 
         .single-column-meta {
-          font-size: 0.78rem;
+          font-size: 0.82rem;
         }
 
         .single-column-desc {
-          font-size: 0.88rem;
+          font-size: 0.94rem;
         }
       }
     }

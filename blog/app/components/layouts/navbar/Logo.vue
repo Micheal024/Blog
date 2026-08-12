@@ -5,7 +5,7 @@ const { blogConfig } = useSysConfig();
 <template>
   <div class="logo-container">
     <a href="/" class="logo brighten" aria-label="返回首页">
-      {{ blogConfig.subtitle }}
+      <span>{{ blogConfig.title }}</span>
     </a>
   </div>
 </template>
@@ -13,8 +13,12 @@ const { blogConfig } = useSysConfig();
 <style lang="scss" scoped>
 .logo-container {
   .logo {
-    font-weight: bold;
-    font-size: 1.25rem;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 600;
   }
+
 }
 </style>

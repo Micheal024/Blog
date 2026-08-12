@@ -18,6 +18,7 @@
             :layout-mode="layoutMode"
             :sidebar-collapsed="sidebarCollapsed"
             @toggle-sidebar="toggleSidebar"
+            @open-agent="agentDrawerVisible = true"
           />
         </el-header>
         <el-main>
@@ -25,6 +26,8 @@
         </el-main>
       </el-container>
     </el-container>
+
+    <AdminOperationAgent v-model="agentDrawerVisible" />
   </div>
 </template>
 
@@ -32,8 +35,10 @@
 import { ref, computed } from 'vue';
 import Header from '@/components/layouts/Header.vue';
 import Sidebar from '@/components/layouts/Sidebar.vue';
+import AdminOperationAgent from '@/components/agent/AdminOperationAgent.vue';
 
 const sidebarCollapsed = ref(false);
+const agentDrawerVisible = ref(false);
 
 const sidebarWidth = computed(() => {
   return sidebarCollapsed.value ? '64px' : '200px';
@@ -70,9 +75,10 @@ const handleMenuClick = () => {
 }
 
 .sidebar {
-  background-color: #304156;
-  transition: width 0.3s;
+  background-color: var(--admin-sidebar);
+  transition: width 0.25s ease;
   overflow: hidden;
+  box-shadow: 8px 0 24px rgb(54 42 32 / 10%);
 
   // 移动端抽屉效果
   @media (max-width: 768px) {
@@ -97,7 +103,7 @@ const handleMenuClick = () => {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgb(36 33 30 / 54%);
     z-index: 1999;
     opacity: 0;
     pointer-events: none;
@@ -121,10 +127,12 @@ const handleMenuClick = () => {
 }
 
 .el-header {
-  background-color: #fff;
-  border-bottom: 1px solid #dcdfe6;
+  background-color: rgb(255 253 248 / 94%);
+  border-bottom: 1px solid var(--admin-border);
+  box-shadow: 0 1px 10px rgb(54 42 32 / 4%);
+  backdrop-filter: blur(12px);
   padding: 0;
-  height: 60px;
+  height: 68px;
 }
 
 .el-container {
@@ -132,12 +140,12 @@ const handleMenuClick = () => {
 }
 
 .el-main {
-  background-color: #f0f2f5;
-  padding: 20px;
+  background-color: var(--admin-page);
+  padding: 24px;
   overflow: auto;
 
   @media (max-width: 768px) {
-    padding: 12px;
+    padding: 16px 12px;
   }
 }
 </style>

@@ -12,6 +12,11 @@
       </div>
     </div>
     <div class="right">
+      <el-tooltip content="打开工作助手" placement="bottom">
+        <el-button class="operation-agent-trigger" circle text aria-label="打开工作助手" @click="emit('open-agent')">
+          <i class="ri-sparkling-2-line ri-lg"></i>
+        </el-button>
+      </el-tooltip>
       <NotificationBell />
       <el-dropdown trigger="click">
         <span class="user-info">
@@ -59,7 +64,7 @@ interface Props {
 defineProps<Props>();
 
 // 定义事件
-const emit = defineEmits(['toggle-sidebar']);
+const emit = defineEmits(['toggle-sidebar', 'open-agent']);
 
 const handleToggleSidebar = () => {
   emit('toggle-sidebar');
@@ -104,21 +109,27 @@ const handleLogout = async () => {
     align-items: center;
 
     .toggle-sidebar {
-      margin-right: 20px;
+      width: 44px;
+      height: 44px;
+      margin-right: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 20px;
       cursor: pointer;
-      padding: 8px;
-      border-radius: 4px;
-      transition: background-color 0.3s;
+      border-radius: 10px;
+      color: #475467;
+      transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: var(--admin-primary-soft);
+        color: var(--admin-primary);
+        transform: translateY(-1px);
       }
 
       // 移动端增大触摸区域
       @media (max-width: 767px) {
-        margin-right: 12px;
-        padding: 10px;
+        margin-right: 8px;
       }
     }
 
@@ -138,32 +149,51 @@ const handleLogout = async () => {
     }
   }
 
-  .right {
-    display: flex;
-    align-items: center;
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+    .operation-agent-trigger {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: var(--admin-primary);
+      border: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+
+      &:hover,
+      &:focus-visible {
+        color: var(--admin-primary-hover);
+        border-color: var(--admin-primary);
+        background: var(--admin-primary-soft);
+      }
+    }
 
     .user-info {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: background-color 0.3s;
+      min-height: 48px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      transition: background-color 180ms ease, box-shadow 180ms ease;
       outline: none;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: #fbf7f0;
       }
 
       &:focus {
-        outline: none;
+        outline: 2px solid rgb(182 90 58 / 34%);
+        outline-offset: 2px;
       }
 
       .nickname {
         font-size: 14px;
-        color: #303133;
-        font-weight: 500;
+        color: var(--admin-ink);
+        font-weight: 600;
       }
 
       .arrow-icon {

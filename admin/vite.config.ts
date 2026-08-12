@@ -17,8 +17,8 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         manifest: {
-          name: 'Flec 管理系统',
-          short_name: 'Flec Admin',
+          name: '博客管理系统',
+          short_name: '博客管理',
           description: '后台管理系统',
           theme_color: '#f7f7f7',
           background_color: '#ffffff',

@@ -1,7 +1,9 @@
 package ai
 
 import (
+	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -9,6 +11,73 @@ import (
 	"strings"
 	"time"
 )
+
+// StreamPrompt sends an OpenAI-compatible streaming chat request and invokes
+// onToken for every generated text fragment. The caller owns the final UI
+// transport (for example, an SSE response) and can stop the request by
+// cancelling ctx.
+func (c *OpenAIClient) StreamPrompt(ctx context.Context, prompt string, onToken func(string) error) error {
+	reqBody := OpenAIRequest{
+		Model:    c.Model,
+		Stream:   true,
+		Messages: []OpenAIMessage{{Role: "user", Content: prompt}},
+	}
+
+	jsonData, err := json.Marshal(reqBody)
+	if err != nil {
+		return fmt.Errorf("序列化请求失败: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.BaseURL+"/chat/completions", bytes.NewReader(jsonData))
+	if err != nil {
+		return fmt.Errorf("创建请求失败: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+c.APIKey)
+
+	client := &http.Client{Timeout: 10 * time.Minute}
+	resp, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("发送流式请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 32*1024))
+		return fmt.Errorf("API 返回错误 (状态码: %d): %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+
+	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 1024), 1024*1024)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || !strings.HasPrefix(line, "data:") {
+			continue
+		}
+		data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if data == "[DONE]" {
+			break
+		}
+		var chunk struct {
+			Choices []struct {
+				Delta struct {
+					Content string `json:"content"`
+				} `json:"delta"`
+			} `json:"choices"`
+		}
+		if err := json.Unmarshal([]byte(data), &chunk); err != nil {
+			continue
+		}
+		if len(chunk.Choices) == 0 || chunk.Choices[0].Delta.Content == "" {
+			continue
+		}
+		if err := onToken(chunk.Choices[0].Delta.Content); err != nil {
+			return err
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("读取流式响应失败: %w", err)
+	}
+	return nil
+}
 
 const (
 	defaultSummaryPrompt   = "你是一位博客作者，请根据文章内容生成中文摘要。要求：1. 以作者视角介绍文章；2. 控制在50到100字之间；3. 只输出摘要正文，不要附加解释；4. 内容简洁准确，覆盖核心信息；5. 不要空泛拔高文章意义。"
@@ -163,4 +232,10 @@ func (c *OpenAIClient) GenerateTitle(content string) ([]string, error) {
 	}
 
 	return nil, fmt.Errorf("未能生成符合要求的标题")
+}
+
+// Generate executes a single OpenAI-compatible prompt. Callers that need a
+// structured result must validate it before making an action available.
+func (c *OpenAIClient) Generate(prompt string) (string, error) {
+	return c.callOpenAI(prompt)
 }

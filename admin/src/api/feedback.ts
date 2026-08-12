@@ -1,5 +1,5 @@
 import request from '@/utils/request';
-import type { Feedback, FeedbackListData, FeedbackUpdateRequest } from '@/types/feedback';
+import type { Feedback, FeedbackDailySummary, FeedbackListData, FeedbackUpdateRequest } from '@/types/feedback';
 import type { PaginationQuery } from '@/types/request';
 
 /**
@@ -9,6 +9,10 @@ import type { PaginationQuery } from '@/types/request';
  */
 export function getFeedbackList(params: PaginationQuery): Promise<FeedbackListData> {
   return request.get('/admin/feedback', { params });
+}
+
+export function getTodayFeedbackSummary(): Promise<FeedbackDailySummary> {
+  return request.get('/admin/feedback/summary/today');
 }
 
 /**

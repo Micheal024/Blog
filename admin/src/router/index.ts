@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import { checkAuth, ensureUserInfo, isSuperAdmin } from '@/utils/auth';
+import { checkAuth, clearAuthState, ensureUserInfo, isAdminOrAbove, isSuperAdmin } from '@/utils/auth';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -12,6 +12,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { requiresAdmin: true },
     children: [
       {
         path: '',
@@ -106,6 +107,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '创建文章', requiresAuth: true },
   },
   {
+    path: '/articles/agent',
+    name: 'ArticleAgent',
+    component: () => import('@/views/article/AgentWriter.vue'),
+    meta: { title: 'Agent 写作及排版', requiresAuth: true },
+  },
+  {
     path: '/articles/edit/:id',
     name: 'ArticleEdit',
     component: () => import('@/views/article/ArticleForm.vue'),
@@ -128,7 +135,7 @@ router.beforeEach(async to => {
 
     try {
       await ensureUserInfo();
-      return '/';
+      return isAdminOrAbove() ? '/' : true;
     } catch {
       return true;
     }
@@ -144,6 +151,11 @@ router.beforeEach(async to => {
     } catch {
       return '/login';
     }
+  }
+
+  if (to.matched.some(record => record.meta.requiresAdmin) && !isAdminOrAbove()) {
+    clearAuthState();
+    return { path: '/login', query: { reason: 'admin_required' } };
   }
 
   if (requiresSuperAdmin && !isSuperAdmin()) {

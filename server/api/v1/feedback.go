@@ -113,6 +113,17 @@ func (h *FeedbackHandler) List(c *gin.Context) {
 	})
 }
 
+// TodaySummary returns a small read-only summary for the current local day.
+// It is used by the admin operation assistant to answer questions in place.
+func (h *FeedbackHandler) TodaySummary(c *gin.Context) {
+	summary, err := h.service.TodaySummary(c.Request.Context())
+	if err != nil {
+		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		return
+	}
+	response.Success(c, summary)
+}
+
 // Get 获取反馈详情
 //
 //	@Summary	获取反馈详情

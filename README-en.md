@@ -13,10 +13,8 @@
   </p>
 
   <p>
-    <a href="https://blog.talen.top">Live Demo</a> /
-    <a href="https://ccnlf8xcz6k3.feishu.cn/wiki/space/7618178485001046989">Documentation</a> /
-    <a href="https://github.com/talen8/FlecBlog/issues/new">Report an Issue</a> /
-    <a href="https://qm.qq.com/q/Zzm9XN6lOi">Community</a>
+    <a href="http://localhost:3001">Local Demo</a> /
+    Please maintain documentation and issue reporting in your own project repository.
   </p>
 
   <p>
@@ -117,7 +115,7 @@ API_URL=https://api.yourdomain.com/api/v1
 ```yaml
 services:
   server:
-    image: talen8/flec-server:latest
+    build: ./server
     container_name: flec_server
     restart: unless-stopped
     environment:
@@ -135,7 +133,7 @@ services:
       - flec-network
 
   blog:
-    image: talen8/flec-blog:latest
+    build: ./blog
     container_name: flec_blog
     restart: unless-stopped
     environment:
@@ -148,7 +146,7 @@ services:
       - server
 
   admin:
-    image: talen8/flec-admin:latest
+    build: ./admin
     container_name: flec_admin
     restart: unless-stopped
     environment:
@@ -189,7 +187,7 @@ services:
       retries: 5
 
   server:
-    image: talen8/flec-server:latest
+    build: ./server
     container_name: flec_server
     restart: unless-stopped
     environment:
@@ -210,7 +208,7 @@ services:
         condition: service_healthy
 
   blog:
-    image: talen8/flec-blog:latest
+    build: ./blog
     container_name: flec_blog
     restart: unless-stopped
     environment:
@@ -223,7 +221,7 @@ services:
       - server
 
   admin:
-    image: talen8/flec-admin:latest
+    build: ./admin
     container_name: flec_admin
     restart: unless-stopped
     environment:
@@ -460,7 +458,4 @@ Issues and pull requests are always welcome.
 
 ## Contact
 
-If you have questions, feel free to reach out:
-
-- Email: [talen2004@163.com](mailto:talen2004@163.com)
-- Issues: [GitHub Issues](https://github.com/talen8/FlecBlog/issues)
+For questions, use the contact details and issue tracker for your own project.

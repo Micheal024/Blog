@@ -22,6 +22,7 @@ type Config struct {
 
 // ServerConfig 服务器配置
 type ServerConfig struct {
+	Host         string
 	Port         int
 	AllowOrigins []string
 }
@@ -134,6 +135,7 @@ type OAuthProviderConfig struct {
 func LoadConfig() (*Config, error) {
 	config := &Config{
 		Server: ServerConfig{
+			Host:         getEnv("SERVER_HOST", "0.0.0.0"),
 			Port:         getEnvAsInt("SERVER_PORT", 8080),
 			AllowOrigins: getEnvAsSlice("SERVER_ALLOW_ORIGINS", []string{"*"}),
 		},

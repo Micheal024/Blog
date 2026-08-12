@@ -194,32 +194,34 @@
           </div>
         </div>
 
-        <div v-if="isEdit">
-          <el-divider />
+        <el-divider />
 
-          <div class="form-row">
-            <el-form-item label="发布时间" class="form-col">
-              <el-date-picker
-                v-model="formData.publish_time"
-                type="datetime"
-                placeholder="选择发布时间"
-                style="width: 100%"
-                format="YYYY-MM-DD HH:mm:ss"
-                clearable
-              />
-            </el-form-item>
+        <div class="form-row">
+          <el-form-item label="发布时间" prop="publish_time" class="form-col">
+            <el-date-picker
+              v-model="formData.publish_time"
+              type="datetime"
+              placeholder="选择发布时间（不能晚于当前时间）"
+              style="width: 100%"
+              format="YYYY-MM-DD HH:mm:ss"
+              :disabled-date="disableFuturePublishDate"
+              :disabled-hours="disabledPublishHours"
+              :disabled-minutes="disabledPublishMinutes"
+              :disabled-seconds="disabledPublishSeconds"
+              clearable
+            />
+          </el-form-item>
 
-            <el-form-item label="更新时间" class="form-col">
-              <el-date-picker
-                v-model="formData.update_time"
-                type="datetime"
-                placeholder="选择更新时间"
-                style="width: 100%"
-                format="YYYY-MM-DD HH:mm:ss"
-                clearable
-              />
-            </el-form-item>
-          </div>
+          <el-form-item v-if="isEdit" label="更新时间" prop="update_time" class="form-col">
+            <el-date-picker
+              v-model="formData.update_time"
+              type="datetime"
+              placeholder="选择更新时间"
+              style="width: 100%"
+              format="YYYY-MM-DD HH:mm:ss"
+              clearable
+            />
+          </el-form-item>
         </div>
 
         <!-- 保存按钮 -->
@@ -266,7 +268,8 @@ import { downloadImage } from '@/api/tools';
 import { uploadFile } from '@/api/file';
 import { generateAISummary, generateSummary, generateTitle } from '@/api/ai';
 import { parseBackendDate, formatForBackend } from '@/utils/date';
-import { useDebounceFn } from '@vueuse/core';
+import { useIntervalFn } from '@vueuse/core';
+import type { Dayjs } from 'dayjs';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import CodeMirrorEditor from './components/CodeMirrorEditor.vue';
 import CoverMakerDialog from './components/CoverMakerDialog.vue';
@@ -352,6 +355,65 @@ const formData = reactive({
   update_time: null as Date | null,
 });
 
+// 发布时间只能选择当前时间或更早的时间；精确到秒的校验在保存时再次执行。
+const disableFuturePublishDate = (date: Date) => date.getTime() > Date.now();
+
+const getPublishPickerDate = (comparingDate?: Dayjs) =>
+  comparingDate?.toDate() || formData.publish_time || new Date();
+
+const isSameLocalDate = (left: Date, right: Date) =>
+  left.getFullYear() === right.getFullYear() &&
+  left.getMonth() === right.getMonth() &&
+  left.getDate() === right.getDate();
+
+const disabledPublishHours = (_role: string, comparingDate?: Dayjs) => {
+  const selectedDate = getPublishPickerDate(comparingDate);
+  const now = new Date();
+  if (selectedDate > now && !isSameLocalDate(selectedDate, now)) {
+    return Array.from({ length: 24 }, (_, hour) => hour);
+  }
+  return isSameLocalDate(selectedDate, now)
+    ? Array.from({ length: 23 - now.getHours() }, (_, index) => now.getHours() + 1 + index)
+    : [];
+};
+
+const disabledPublishMinutes = (
+  hour: number,
+  _role: string,
+  comparingDate?: Dayjs
+) => {
+  const selectedDate = getPublishPickerDate(comparingDate);
+  const now = new Date();
+  if (!isSameLocalDate(selectedDate, now) || hour !== now.getHours()) {
+    return [];
+  }
+  return Array.from({ length: 59 - now.getMinutes() }, (_, index) => now.getMinutes() + 1 + index);
+};
+
+const disabledPublishSeconds = (
+  hour: number,
+  minute: number,
+  _role: string,
+  comparingDate?: Dayjs
+) => {
+  const selectedDate = getPublishPickerDate(comparingDate);
+  const now = new Date();
+  if (!isSameLocalDate(selectedDate, now) || hour !== now.getHours() || minute !== now.getMinutes()) {
+    return [];
+  }
+  return Array.from({ length: 59 - now.getSeconds() }, (_, index) => now.getSeconds() + 1 + index);
+};
+
+const validatePublishTime = () => {
+  // 后端时间精度为秒，比较时截去当前时间的毫秒，避免误伤“当前秒”。
+  const currentSecond = Math.floor(Date.now() / 1000) * 1000;
+  if (formData.publish_time && formData.publish_time.getTime() > currentSecond) {
+    ElMessage.error('发布时间不能晚于当前时间');
+    return false;
+  }
+  return true;
+};
+
 // 保存原始数据快照，用于检测变化
 const originalData = reactive({
   title: '',
@@ -379,7 +441,9 @@ const formRules: FormRules = {
   ],
 };
 
-// 自动保存草稿（30秒一次 + 离开页面时）
+const AUTO_SAVE_INTERVAL_MS = 10 * 60 * 1000;
+
+// 自动保存草稿（每10分钟一次 + 离开页面时）
 const saveDraftSilently = async () => {
   // 组件已卸载，不执行
   if (isUnmounted.value) {
@@ -436,10 +500,16 @@ const saveDraftSilently = async () => {
   }
 };
 
-// 30秒自动保存（使用防抖）
-const debouncedSaveDraft = useDebounceFn(saveDraftSilently, 30000);
+// 编辑器完成初始化后启动定时器，避免空白表单触发请求。
+const { pause: pauseAutoSave, resume: resumeAutoSave } = useIntervalFn(
+  () => {
+    void saveDraftSilently();
+  },
+  AUTO_SAVE_INTERVAL_MS,
+  { immediate: false }
+);
 
-// 监听表单变化，触发自动保存
+// 监听表单变化，恢复自动保存状态
 watch(
   () => ({
     title: formData.title,
@@ -455,10 +525,8 @@ watch(
     is_essence: formData.is_essence,
   }),
   () => {
-    // 只有草稿或新建文章才自动保存，且文章未标记为发布
-    if (!isSaved.value && !loading.value && canAutoSave.value && !formData.is_publish) {
-      debouncedSaveDraft();
-    }
+    // 手动保存后继续编辑时，重新允许后续自动保存。
+    isSaved.value = false;
   },
   { deep: true }
 );
@@ -476,6 +544,32 @@ const fetchData = async (fetchFn: Function, target: any, errorMsg: string) => {
 
 const fetchCategories = () => fetchData(getCategories, categories, '获取分类列表失败');
 const fetchTags = () => fetchData(getTags, tags, '获取标签列表失败');
+
+// Agent 工作区完成人工确认后，将草稿交给现有编辑器继续修改。
+const consumeAgentDraft = () => {
+  if (isEdit.value) return;
+  const raw = sessionStorage.getItem('flec-agent-draft');
+  if (!raw) return;
+  try {
+    const draft = JSON.parse(raw) as {
+      title?: string;
+      content?: string;
+      summary?: string;
+      ai_summary?: string;
+    };
+    if (draft.title || draft.content || draft.summary || draft.ai_summary) {
+      formData.title = draft.title || '';
+      formData.content = draft.content || '';
+      formData.summary = draft.summary || '';
+      formData.ai_summary = draft.ai_summary || '';
+      ElMessage.success('已载入 Agent 草稿，请继续审阅和排版');
+    }
+  } catch {
+    ElMessage.warning('Agent 草稿读取失败，已跳过载入');
+  } finally {
+    sessionStorage.removeItem('flec-agent-draft');
+  }
+};
 
 // 获取文章详情（编辑模式）
 const fetchArticle = async (id: number) => {
@@ -538,6 +632,10 @@ const handleSave = async (autoRedirect: boolean = true) => {
     // 手动验证内容
     if (!formData.content || !formData.content.trim()) {
       ElMessage.error('请输入文章内容');
+      return;
+    }
+
+    if (!validatePublishTime()) {
       return;
     }
 
@@ -897,6 +995,8 @@ const handleTagSelect = async (values: any[]) => {
 const initData = async () => {
   await Promise.all([fetchCategories(), fetchTags(), fetchSiteSettings()]);
 
+  consumeAgentDraft();
+
   if (isEdit.value) {
     const id = Number(route.params.id);
     if (id) {
@@ -908,11 +1008,15 @@ const initData = async () => {
   }
 };
 
-onMounted(initData);
+onMounted(async () => {
+  await initData();
+  resumeAutoSave();
+});
 
-// 组件卸载时设置标志，防止防抖延迟执行时创建草稿
+// 组件卸载时设置标志，并停止自动保存定时器。
 onUnmounted(() => {
   isUnmounted.value = true;
+  pauseAutoSave();
 
   // 清理 Blob URL
   if (formData.cover && formData.cover.startsWith('blob:')) {
