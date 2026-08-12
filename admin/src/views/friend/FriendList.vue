@@ -209,11 +209,11 @@ const getRSSTimeClass = (rssLatime?: string): string => {
 
 onMounted(() => {
   fetchFriends();
-  window.addEventListener('flec-admin-agent:prepare-friend', handleAgentPrepareFriend);
+  window.addEventListener('blog-admin-agent:prepare-friend', handleAgentPrepareFriend);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('flec-admin-agent:prepare-friend', handleAgentPrepareFriend);
+  window.removeEventListener('blog-admin-agent:prepare-friend', handleAgentPrepareFriend);
 });
 </script>
 

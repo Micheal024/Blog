@@ -38,7 +38,7 @@ func NewPublicHandler(
 	}
 
 	server := sdkmcp.NewServer(&sdkmcp.Implementation{
-		Name:    "flecblog-public",
+		Name:    "blog-public",
 		Version: implVersion,
 	}, nil)
 

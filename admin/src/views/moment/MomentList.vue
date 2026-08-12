@@ -219,11 +219,11 @@ const handleAgentRefresh = (event: Event) => {
 
 onMounted(() => {
   fetchMoments();
-  window.addEventListener('flec-admin-agent:refresh', handleAgentRefresh);
+  window.addEventListener('blog-admin-agent:refresh', handleAgentRefresh);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('flec-admin-agent:refresh', handleAgentRefresh);
+  window.removeEventListener('blog-admin-agent:refresh', handleAgentRefresh);
 });
 </script>
 

@@ -33,7 +33,7 @@
             <el-form-item label="主题 / 核心问题" required>
               <el-input
                 v-model="brief.topic"
-                placeholder="例如：写一篇介绍本地部署 FlecBlog 的教程"
+                placeholder="例如：写一篇介绍本地部署 Blog 的教程"
                 maxlength="200"
                 show-word-limit
               />
@@ -264,7 +264,7 @@ const applyToEditor = async () => {
     const title = titleResult.status === 'fulfilled' ? titleResult.value.title : brief.value.topic.trim();
     const summary = summaryResult.status === 'fulfilled' ? summaryResult.value.summary : '';
     sessionStorage.setItem(
-      'flec-agent-draft',
+      'blog-agent-draft',
       JSON.stringify({ title, content: draft.value, summary, ai_summary: '', brief: briefText.value })
     );
     stage.value = 'review';

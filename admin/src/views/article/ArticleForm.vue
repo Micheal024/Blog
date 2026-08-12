@@ -548,7 +548,7 @@ const fetchTags = () => fetchData(getTags, tags, '获取标签列表失败');
 // Agent 工作区完成人工确认后，将草稿交给现有编辑器继续修改。
 const consumeAgentDraft = () => {
   if (isEdit.value) return;
-  const raw = sessionStorage.getItem('flec-agent-draft');
+  const raw = sessionStorage.getItem('blog-agent-draft');
   if (!raw) return;
   try {
     const draft = JSON.parse(raw) as {

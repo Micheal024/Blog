@@ -220,11 +220,11 @@ const handleDelete = async (id: number) => {
 
 onMounted(() => {
   fetchMenuTree();
-  window.addEventListener('flec-admin-agent:prepare-menu', handleAgentPrepareMenu);
+  window.addEventListener('blog-admin-agent:prepare-menu', handleAgentPrepareMenu);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('flec-admin-agent:prepare-menu', handleAgentPrepareMenu);
+  window.removeEventListener('blog-admin-agent:prepare-menu', handleAgentPrepareMenu);
 });
 </script>
 

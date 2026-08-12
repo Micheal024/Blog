@@ -236,7 +236,7 @@ func (s *SystemService) fetchManifest(ctx context.Context) (*versionManifest, er
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "FlecBlog-VersionChecker")
+	req.Header.Set("User-Agent", "Blog-VersionChecker")
 
 	resp, err := s.httpClient.Do(req)
 	if err != nil {

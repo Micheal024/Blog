@@ -233,7 +233,7 @@ function createId(prefix: string) {
 
 function readHistory(): HistoryItem[] {
   try {
-    const saved = localStorage.getItem('flec-admin-agent-history');
+    const saved = localStorage.getItem('blog-admin-agent-history');
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
@@ -241,7 +241,7 @@ function readHistory(): HistoryItem[] {
 }
 
 function persistHistory() {
-  localStorage.setItem('flec-admin-agent-history', JSON.stringify(history.value.slice(0, 8)));
+  localStorage.setItem('blog-admin-agent-history', JSON.stringify(history.value.slice(0, 8)));
 }
 
 function addMessage(message: Omit<AgentMessage, 'id'>) {
@@ -851,7 +851,7 @@ async function runAction(action: AgentAction) {
         title: '动态草稿已创建',
         text: '内容已保存为未发布草稿，当前列表已刷新。你可以继续补充，准备好后再由你手动发布。',
       });
-      window.dispatchEvent(new CustomEvent('flec-admin-agent:refresh', { detail: { route: '/moments' } }));
+      window.dispatchEvent(new CustomEvent('blog-admin-agent:refresh', { detail: { route: '/moments' } }));
       ElMessage.success('已创建未发布动态草稿');
     } catch {
       ElMessage.error('创建动态草稿失败，请稍后重试');
@@ -882,7 +882,7 @@ async function runAction(action: AgentAction) {
       const alreadyOnTarget = route.path === '/friends';
       if (!alreadyOnTarget) await router.push('/friends');
       await nextTick();
-      window.dispatchEvent(new CustomEvent('flec-admin-agent:prepare-friend', {
+      window.dispatchEvent(new CustomEvent('blog-admin-agent:prepare-friend', {
         detail: {
           name,
           url,
@@ -917,7 +917,7 @@ async function runAction(action: AgentAction) {
       const alreadyOnTarget = route.path === '/menus';
       if (!alreadyOnTarget) await router.push('/menus');
       await nextTick();
-      window.dispatchEvent(new CustomEvent('flec-admin-agent:prepare-menu', {
+      window.dispatchEvent(new CustomEvent('blog-admin-agent:prepare-menu', {
         detail: {
           title: action.payload?.title?.trim() || '',
           url: action.payload?.url?.trim() || '',

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FlecBlog Linux 一键部署脚本
+# Blog Linux 一键部署脚本
 # 用法：sudo PUBLIC_HOST=blog.example.com bash deploy-linux.sh
 # PUBLIC_HOST 可填写域名或服务器公网 IP，不要包含 http:// 或端口。
 
@@ -66,9 +66,9 @@ else
   echo "检测到已有 .env，将保留现有配置。"
 fi
 
-mkdir -p /srv/flecblog
+mkdir -p /srv/blog
 
-echo "正在构建并启动 FlecBlog 容器…"
+echo "正在构建并启动 Blog 容器…"
 docker compose up -d --build --remove-orphans
 
 echo

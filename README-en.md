@@ -1,19 +1,18 @@
 <div align="center">
-  <img src=".github/images/logo.png" alt="FlecBlog Logo" width="92" height="92" />
+  <img src=".github/images/logo.png" alt="Blog Logo" width="92" height="92" />
 
-  <h1>FlecBlog</h1>
+  <h1>Blog</h1>
 
   <p>
     A modern full-stack blogging system with taste, clarity, and a strong sense of identity.
   </p>
 
   <p>
-    Instead of piling on noisy features, FlecBlog focuses on doing the essentials well:
+    Instead of piling on noisy features, Blog focuses on doing the essentials well:
     content, management, and presentation, all polished into one cohesive experience.
   </p>
 
   <p>
-    <a href="http://localhost:3001">Local Demo</a> /
     Please maintain documentation and issue reporting in your own project repository.
   </p>
 
@@ -22,20 +21,16 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Monorepo-FlecBlog-111111?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAACDUlEQVR4nO3XS4iNYRgH8BNRNhYmkctMkpXJSslth1hiKxsbRmqoQU2NjY2J1GwsbGgsSG5FQ0kozMrKQhZqUCbkMsjdT2/znvo6fd93vjnznSPlX2dx3vN/nv//vT3PeyqV//hXgZt4jSEcRjeuYASf42ckjnVHzlCMuV2GgVGNY7QMA5cmYeBiGQb2T8JAT6Oii7E97ufdmqSrsCZFLG1870REZ+MQntSZVRBZW3D8VBHhqTiIj8rHiXriM3FL87A7T3w67jVR/BPm5Bno11yczRPvwNcmG/iG9r81+yr60sRn4I3W4E6agc1ah1dpBo7lBIRq1o4DIbgEA9/TDAznBKxO8NpiW50I3uECBvEstRvieU6C33iAdYlaUdsLshDeDW0JnWnYmWZgrECyn+hKXNkPBWL6I38DtmJK1hX8UnBGwcTKGNNXgB9W70Xi+74sA48j4WGBpMOJnhGeWBPB0SwDVyOhq855qGJLjFuAXXhbIOYl5mUZ6I2kc1has2xpeIpFifjOOmU85OtMFQ/AEvyKScIjZC6uFdjfR9XE4aGRwTuPWZV6ME4MGEyMbcSNKJaFI5HbU3NYL2N9XeEqsDBxtXprfpuPHTiJ+7GgjMXzsjxy9mAA28LZqDQC4zP+EU2cLrR0ZQObEoXpfewTKzKLSJNMdMS/Vcm9v94yAwkjy3A8PsvPlC3wB5cqDes3vUmxAAAAAElFTkSuQmCC&style=flat-square" alt="Monorepo" />
+    <img src="https://img.shields.io/badge/Monorepo-Blog-111111?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAACDUlEQVR4nO3XS4iNYRgH8BNRNhYmkctMkpXJSslth1hiKxsbRmqoQU2NjY2J1GwsbGgsSG5FQ0kozMrKQhZqUCbkMsjdT2/znvo6fd93vjnznSPlX2dx3vN/nv//vT3PeyqV//hXgZt4jSEcRjeuYASf42ckjnVHzlCMuV2GgVGNY7QMA5cmYeBiGQb2T8JAT6Oii7E97ufdmqSrsCZFLG1870REZ+MQntSZVRBZW3D8VBHhqTiIj8rHiXriM3FL87A7T3w67jVR/BPm5Bno11yczRPvwNcmG/iG9r81+yr60sRn4I3W4E6agc1ah1dpBo7lBIRq1o4DIbgEA9/TDAznBKxO8NpiW50I3uECBvEstRvieU6C33iAdYlaUdsLshDeDW0JnWnYmWZgrECyn+hKXNkPBWL6I38DtmJK1hX8UnBGwcTKGNNXgB9W70Xi+74sA48j4WGBpMOJnhGeWBPB0SwDVyOhq855qGJLjFuAXXhbIOYl5mUZ6I2kc1has2xpeIpFifjOOmU85OtMFQ/AEvyKScIjZC6uFdjfR9XE4aGRwTuPWZV6ME4MGEyMbcSNKJaFI5HbU3NYL2N9XeEqsDBxtXprfpuPHTiJ+7GgjMXzsjxy9mAA28LZqDQC4zP+EU2cLrR0ZQObEoXpfewTKzKLSJNMdMS/Vcm9v94yAwkjy3A8PsvPlC3wB5cqDes3vUmxAAAAAElFTkSuQmCC&style=flat-square" alt="Monorepo" />
     <img src="https://img.shields.io/badge/Server-Go%201.25-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
     <img src="https://img.shields.io/badge/Admin-Vue%203-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3" />
     <img src="https://img.shields.io/badge/Blog-Nuxt%204.2.2-00DC82?style=flat-square&logo=nuxt&logoColor=white" alt="Nuxt 4" />
   </p>
 </div>
 
-<p align="center">
-  <img src=".github/images/preview.png" alt="FlecBlog Preview" />
-</p>
-
 ## Overview
 
-FlecBlog is a three-part blogging system built around a complete content workflow.
+Blog is a three-part blogging system built around a complete content workflow.
 
 By separating the public blog, the admin console, and the backend service into clearly defined layers, it stays expressive on the surface while remaining maintainable under the hood.
 
@@ -45,22 +40,12 @@ By separating the public blog, the admin console, and the backend service into c
 | `admin` | Vue 3 / Element Plus / Vite | Content management, dashboards, the editor, and admin operations |
 | `blog` | Nuxt 4.2.2 / Vue 3 / SCSS | Public-facing blog, SSR, SEO, and reading experience |
 
-**Why FlecBlog**
+**Why Blog**
 
 - Built as a complete engineering project, not just a polished demo page
 - Clean separation between the admin panel and the public blog
 - Covers the essentials you expect from a modern blog system: posts, comments, links, and analytics
 - A strong fit for personal brands, content-driven websites, and long-term product expansion
-
-## Preview
-
-| Home Page | Article Page |
-| --- | --- |
-| ![Blog Home](.github/images/blog-home.png) | ![Blog Article](.github/images/blog-article.png) |
-
-| Admin Dashboard | Editor |
-| --- | --- |
-| ![Admin Dashboard](.github/images/admin-dashboard.png) | ![Admin Editor](.github/images/admin-editor.png) |
 
 ## Tech Stack
 
@@ -116,7 +101,7 @@ API_URL=https://api.yourdomain.com/api/v1
 services:
   server:
     build: ./server
-    container_name: flec_server
+    container_name: blog_server
     restart: unless-stopped
     environment:
       DB_HOST: localhost
@@ -128,38 +113,38 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - /srv/flecblog:/app/data
+      - /srv/blog:/app/data
     networks:
-      - flec-network
+      - blog-network
 
   blog:
     build: ./blog
-    container_name: flec_blog
+    container_name: blog_blog
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_API_URL: ${API_URL}
     ports:
       - "3000:3000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
   admin:
     build: ./admin
-    container_name: flec_admin
+    container_name: blog_admin
     restart: unless-stopped
     environment:
       API_URL: ${API_URL}
     ports:
       - "4000:4000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
 networks:
-  flec-network:
+  blog-network:
     driver: bridge
 ```
 
@@ -170,7 +155,7 @@ networks:
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: flec_postgres
+    container_name: blog_postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: postgres
@@ -179,7 +164,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - flec-network
+      - blog-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -188,7 +173,7 @@ services:
 
   server:
     build: ./server
-    container_name: flec_server
+    container_name: blog_server
     restart: unless-stopped
     environment:
       DB_HOST: postgres
@@ -200,41 +185,41 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - /srv/flecblog:/app/data
+      - /srv/blog:/app/data
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       postgres:
         condition: service_healthy
 
   blog:
     build: ./blog
-    container_name: flec_blog
+    container_name: blog_blog
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_API_URL: ${API_URL}
     ports:
       - "3000:3000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
   admin:
     build: ./admin
-    container_name: flec_admin
+    container_name: blog_admin
     restart: unless-stopped
     environment:
       API_URL: ${API_URL}
     ports:
       - "4000:4000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
 networks:
-  flec-network:
+  blog-network:
     driver: bridge
 
 volumes:
@@ -354,7 +339,7 @@ The blog frontend runs on Nuxt 4 with SSR enabled, which provides:
 
 ### SEO
 
-FlecBlog includes a complete SEO setup:
+Blog includes a complete SEO setup:
 
 - Dynamic `sitemap.xml`
 - `robots.txt`
@@ -441,7 +426,7 @@ blog/
 
 ## Philosophy
 
-FlecBlog is not about making things more complicated. It is about making them more complete.
+Blog is not about making things more complicated. It is about making them more complete.
 
 Minimalism does not have to feel empty.
 Polish does not have to feel loud.

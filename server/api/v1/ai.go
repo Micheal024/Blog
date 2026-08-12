@@ -305,7 +305,7 @@ func searchPublicWeb(ctx context.Context, query string) ([]dto.AdminAgentResearc
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "FlecBlog-AdminAgent/1.0 (+public-research)")
+	req.Header.Set("User-Agent", "Blog-AdminAgent/1.0 (+public-research)")
 	client := &http.Client{Timeout: 8 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {

@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: flec_postgres
+    container_name: blog_postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: postgres
@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - flec-network
+      - blog-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -20,8 +20,8 @@ services:
   server:
     build:
       context: ./server
-    image: flec-server:local
-    container_name: flec_server
+    image: blog-server:local
+    container_name: blog_server
     restart: unless-stopped
     environment:
       DB_HOST: postgres
@@ -33,9 +33,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - /srv/flecblog:/app/data
+      - /srv/blog:/app/data
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       postgres:
         condition: service_healthy
@@ -43,35 +43,35 @@ services:
   blog:
     build:
       context: ./blog
-    image: flec-blog:local
-    container_name: flec_blog
+    image: blog-blog:local
+    container_name: blog_blog
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_API_URL: ${API_URL}
     ports:
       - "3000:3000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
   admin:
     build:
       context: ./admin
-    image: flec-admin:local
-    container_name: flec_admin
+    image: blog-admin:local
+    container_name: blog_admin
     restart: unless-stopped
     environment:
       API_URL: ${API_URL}
     ports:
       - "4000:4000"
     networks:
-      - flec-network
+      - blog-network
     depends_on:
       - server
 
 networks:
-  flec-network:
+  blog-network:
     driver: bridge
 
 volumes:
